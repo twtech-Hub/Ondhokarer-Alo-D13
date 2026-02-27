@@ -1,0 +1,2784 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Oitijhyo BD — Heritage Concierge</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://unpkg.com/lucide@latest/dist/umd/lucide.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --emerald-deep: #022c22;
+    --emerald-mid: #064e3b;
+    --emerald-bright: #059669;
+    --gold: #eab308;
+    --gold-light: #fde047;
+    --orange-burn: #c2410c;
+    --orange-warm: #ea580c;
+    --parchment: #fef3c7;
+    --dark-bg: #010f0a;
+    --card-bg: #031a12;
+    --text-muted: #6b8f7d;
+    --border-subtle: #0d3d2b;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--dark-bg);
+    color: #e8f5f0;
+    font-family: 'Cormorant Garamond', serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+  /* Custom Cursor */
+  #custom-cursor {
+    position: fixed; width: 20px; height: 20px;
+    border: 2px solid var(--gold); border-radius: 50%;
+    pointer-events: none; z-index: 99999;
+    transition: transform 0.15s ease, background 0.15s ease;
+    transform: translate(-50%, -50%);
+  }
+  #cursor-dot {
+    position: fixed; width: 6px; height: 6px;
+    background: var(--orange-burn); border-radius: 50%;
+    pointer-events: none; z-index: 99999;
+    transform: translate(-50%, -50%);
+  }
+  body:hover #custom-cursor { opacity: 1; }
+  a:hover ~ #custom-cursor, button:hover ~ #custom-cursor { transform: translate(-50%, -50%) scale(2); background: rgba(234,179,8,0.2); }
+
+  /* Typography */
+  .font-display { font-family: 'Playfair Display', serif; }
+  .font-mono-custom { font-family: 'Space Mono', monospace; }
+  .font-body { font-family: 'Cormorant Garamond', serif; }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--dark-bg); }
+  ::-webkit-scrollbar-thumb { background: var(--gold); border-radius: 2px; }
+
+  /* View transitions */
+  .view { display: none; opacity: 0; transform: translateY(20px); transition: opacity 0.5s ease, transform 0.5s ease; }
+  .view.active { display: block; opacity: 1; transform: translateY(0); }
+  .view.slide-in { animation: slideIn 0.5s ease forwards; }
+  @keyframes slideIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+
+  /* Glassmorphism */
+  .glass { background: rgba(2,44,34,0.6); backdrop-filter: blur(20px); border: 1px solid rgba(234,179,8,0.15); }
+  .glass-dark { background: rgba(1,15,10,0.8); backdrop-filter: blur(30px); border: 1px solid rgba(234,179,8,0.1); }
+
+  /* Gold gradient text */
+  .gold-text { background: linear-gradient(135deg, var(--gold), var(--orange-burn)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+  .emerald-text { background: linear-gradient(135deg, #34d399, #059669); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+
+  /* Section reveal animations */
+  .reveal { opacity: 0; transform: translateY(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-left { opacity: 0; transform: translateX(-40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal-left.visible { opacity: 1; transform: translateX(0); }
+  .reveal-right { opacity: 0; transform: translateX(40px); transition: opacity 0.7s ease, transform 0.7s ease; }
+  .reveal-right.visible { opacity: 1; transform: translateX(0); }
+
+  /* Hero Video Background */
+  .hero-bg {
+    background: linear-gradient(rgba(1,15,10,0.5), rgba(1,15,10,0.7)),
+      url('https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=1920&q=80') center/cover no-repeat;
+  }
+
+  /* Parallax */
+  .parallax-bg { transform: translateZ(0); will-change: transform; }
+
+  /* Card hover */
+  .destination-card { transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.4s ease; cursor: none; }
+  .destination-card:hover { transform: translateY(-12px) scale(1.02); box-shadow: 0 30px 60px rgba(0,0,0,0.5), 0 0 30px rgba(234,179,8,0.15); }
+
+  /* Booking steps */
+  .step-indicator { transition: all 0.4s ease; }
+  .step-indicator.active { background: var(--gold); color: var(--dark-bg); transform: scale(1.2); }
+  .step-indicator.done { background: var(--emerald-bright); color: white; }
+
+  /* Form inputs */
+  .luxury-input {
+    background: rgba(2,44,34,0.4);
+    border: 1px solid var(--border-subtle);
+    color: #e8f5f0;
+    padding: 14px 18px;
+    border-radius: 4px;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    width: 100%;
+    transition: border-color 0.3s, box-shadow 0.3s;
+    outline: none;
+  }
+  .luxury-input:focus { border-color: var(--gold); box-shadow: 0 0 0 3px rgba(234,179,8,0.1); }
+  .luxury-input.error { border-color: #ef4444; }
+  .luxury-input.valid { border-color: var(--emerald-bright); }
+
+  /* Buttons */
+  .btn-gold {
+    background: linear-gradient(135deg, var(--gold), #b45309);
+    color: var(--dark-bg);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 32px;
+    border: none;
+    cursor: none;
+    transition: all 0.3s ease;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-gold::before {
+    content: ''; position: absolute; top: 0; left: -100%;
+    width: 100%; height: 100%;
+    background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+    transition: left 0.5s ease;
+  }
+  .btn-gold:hover::before { left: 100%; }
+  .btn-gold:hover { transform: translateY(-2px); box-shadow: 0 10px 30px rgba(234,179,8,0.3); }
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Space Mono', monospace;
+    font-size: 0.75rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 12px 28px;
+    cursor: none;
+    transition: all 0.3s ease;
+  }
+  .btn-outline:hover { background: var(--gold); color: var(--dark-bg); }
+
+  /* Nav */
+  #main-nav { transition: all 0.4s ease; }
+  #main-nav.scrolled { background: rgba(1,10,7,0.95) !important; backdrop-filter: blur(20px); border-bottom: 1px solid rgba(234,179,8,0.15); }
+
+  /* Ticker */
+  .ticker-wrap { overflow: hidden; }
+  .ticker-content { display: flex; animation: ticker 30s linear infinite; white-space: nowrap; }
+  @keyframes ticker { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+
+  /* Progress bar */
+  #progress-bar { position: fixed; top: 0; left: 0; height: 2px; background: linear-gradient(90deg, var(--gold), var(--orange-burn)); z-index: 9999; transition: width 0.1s linear; }
+
+  /* Modal */
+  .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.85); backdrop-filter: blur(10px); z-index: 10000; display: none; align-items: center; justify-content: center; }
+  .modal-overlay.open { display: flex; }
+
+  /* Toast */
+  #toast-container { position: fixed; bottom: 30px; right: 30px; z-index: 99999; display: flex; flex-direction: column; gap: 10px; }
+  .toast {
+    background: rgba(2,44,34,0.95); border: 1px solid var(--gold);
+    color: #e8f5f0; padding: 16px 24px; border-radius: 4px;
+    font-family: 'Space Mono', monospace; font-size: 0.75rem;
+    animation: toastIn 0.4s ease, toastOut 0.4s ease 3.6s forwards;
+    backdrop-filter: blur(20px);
+  }
+  @keyframes toastIn { from { transform: translateX(100px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+  @keyframes toastOut { to { transform: translateX(100px); opacity: 0; } }
+
+  /* FAQ Accordion */
+  .faq-answer { max-height: 0; overflow: hidden; transition: max-height 0.4s ease; }
+  .faq-answer.open { max-height: 300px; }
+
+  /* Floating badge */
+  #floating-badge {
+    position: fixed; bottom: 100px; left: 20px; z-index: 9000;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-8px); } }
+
+  /* Timeline */
+  .timeline-item::before { content: ''; position: absolute; left: -25px; top: 8px; width: 12px; height: 12px; border-radius: 50%; background: var(--gold); border: 2px solid var(--dark-bg); }
+
+  /* Masonry */
+  .masonry-grid { columns: 3; column-gap: 16px; }
+  .masonry-item { break-inside: avoid; margin-bottom: 16px; }
+  @media (max-width: 768px) { .masonry-grid { columns: 2; } }
+  @media (max-width: 480px) { .masonry-grid { columns: 1; } }
+
+  /* Package tabs */
+  .pkg-tab { transition: all 0.3s ease; border-bottom: 2px solid transparent; }
+  .pkg-tab.active { border-bottom-color: var(--gold); color: var(--gold); }
+
+  /* Map district */
+  .district-item { transition: all 0.2s ease; cursor: none; }
+  .district-item:hover { background: rgba(234,179,8,0.1); transform: translateX(4px); color: var(--gold); }
+
+  /* Star rating */
+  .stars { color: var(--gold); }
+
+  /* Noise overlay */
+  body::after {
+    content: ''; position: fixed; inset: 0; pointer-events: none; z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    opacity: 0.04;
+  }
+
+  /* Lazy image */
+  .lazy-img { opacity: 0; transition: opacity 0.6s ease; background: var(--card-bg); }
+  .lazy-img.loaded { opacity: 1; }
+
+  /* Comparison table */
+  .compare-col { transition: all 0.3s; }
+  .compare-col:hover { border-color: var(--gold) !important; }
+
+  /* Range input */
+  input[type=range] { -webkit-appearance: none; background: var(--border-subtle); height: 4px; border-radius: 2px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: var(--gold); cursor: pointer; }
+
+  /* Promo badge */
+  .promo-badge { background: linear-gradient(135deg, var(--orange-burn), #7c2d12); clip-path: polygon(0 0, 100% 0, 85% 100%, 0 100%); }
+
+  /* Chat widget */
+  #chat-widget { position: fixed; bottom: 30px; right: 30px; z-index: 8000; }
+  #chat-box { display: none; }
+  #chat-box.open { display: flex; flex-direction: column; }
+
+  /* Heritage pattern border */
+  .heritage-border { border-image: repeating-linear-gradient(90deg, var(--gold) 0, var(--gold) 4px, transparent 4px, transparent 12px) 1; }
+
+  .section-divider { height: 1px; background: linear-gradient(90deg, transparent, var(--gold), var(--orange-burn), transparent); }
+
+  .grid-pattern-bg {
+    background-image: repeating-linear-gradient(0deg, rgba(234,179,8,0.03) 0, rgba(234,179,8,0.03) 1px, transparent 1px, transparent 40px),
+    repeating-linear-gradient(90deg, rgba(234,179,8,0.03) 0, rgba(234,179,8,0.03) 1px, transparent 1px, transparent 40px);
+  }
+</style>
+</head>
+<body class="grid-pattern-bg">
+
+<!-- Progress Bar -->
+<div id="progress-bar" style="width:0%"></div>
+
+<!-- Custom Cursor -->
+<div id="custom-cursor"></div>
+<div id="cursor-dot"></div>
+
+<!-- Toast Container -->
+<div id="toast-container"></div>
+
+<!-- Floating Badge -->
+<div id="floating-badge">
+  <div class="glass px-3 py-2 rounded text-xs font-mono-custom" style="color:var(--gold-light); font-size:0.6rem;">
+    <div class="flex items-center gap-1">
+      <span style="width:6px;height:6px;border-radius:50%;background:#22c55e;display:inline-block;animation:pulse 1.5s infinite;"></span>
+      VERIFIED BY BTB
+    </div>
+  </div>
+</div>
+
+<!-- Live Chat Widget -->
+<div id="chat-widget">
+  <div id="chat-box" class="glass-dark rounded w-72 h-96 mb-3 flex-col overflow-hidden" style="border:1px solid rgba(234,179,8,0.3);">
+    <div class="p-3 flex items-center justify-between" style="background:var(--emerald-mid); border-bottom:1px solid rgba(234,179,8,0.2);">
+      <div>
+        <p class="font-display text-sm" style="color:var(--gold);">Concierge Desk</p>
+        <p class="text-xs" style="color:#6ee7b7;">● Online Now</p>
+      </div>
+      <button onclick="toggleChat()" class="btn-outline" style="padding:4px 10px; font-size:0.6rem;">✕</button>
+    </div>
+    <div id="chat-messages" class="flex-1 p-3 overflow-y-auto" style="font-size:0.85rem; display:flex; flex-direction:column; gap:8px;">
+      <div class="p-2 rounded" style="background:rgba(2,44,34,0.8); border-left:2px solid var(--gold); font-size:0.8rem;">
+        Assalamu Alaikum! Welcome to Oitijhyo BD. How may I assist your journey today?
+      </div>
+    </div>
+    <div class="p-2 flex gap-2" style="border-top:1px solid var(--border-subtle);">
+      <input id="chat-input" class="luxury-input" style="font-size:0.8rem; padding:8px 12px;" placeholder="Type your message..."/>
+      <button onclick="sendChat()" class="btn-gold" style="padding:8px 16px; white-space:nowrap;">→</button>
+    </div>
+  </div>
+  <button onclick="toggleChat()" class="btn-gold rounded-full w-14 h-14 flex items-center justify-center mx-auto" style="font-size:1.2rem;">💬</button>
+</div>
+
+<!-- Booking Ticker Banner -->
+<div class="ticker-wrap" style="background:linear-gradient(90deg,var(--orange-burn),#7c2d12,var(--orange-burn)); padding:6px 0; position:fixed; top:0; left:0; right:0; z-index:5000;">
+  <div class="ticker-content" id="ticker-content" style="font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:1px; color:#fde68a;">
+  </div>
+</div>
+
+<!-- Navigation -->
+<nav id="main-nav" class="fixed left-0 right-0 z-4000 px-6 py-3 flex items-center justify-between" style="top:30px; z-index:4000; background:rgba(1,10,7,0.0);">
+  <div class="flex items-center gap-3">
+    <div class="w-10 h-10 rounded flex items-center justify-center" style="background:linear-gradient(135deg,var(--gold),var(--orange-burn));">
+      <span style="font-family:'Playfair Display',serif; font-weight:900; color:var(--dark-bg); font-size:1rem;">ঐ</span>
+    </div>
+    <div>
+      <div class="font-display font-bold" style="color:var(--gold); font-size:1rem; line-height:1;">Oitijhyo BD</div>
+      <div style="font-size:0.55rem; letter-spacing:3px; color:var(--text-muted); font-family:'Space Mono',monospace;">HERITAGE CONCIERGE</div>
+    </div>
+  </div>
+  <div class="hidden md:flex items-center gap-6">
+    <a href="#home" onclick="navigate('home')" data-nav="home" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">HOME</a>
+    <a href="#destinations" onclick="navigate('destinations')" data-nav="destinations" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">EXPLORE</a>
+    <a href="#packages" onclick="navigate('packages')" data-nav="packages" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">PACKAGES</a>
+    <a href="#travellog" onclick="navigate('travellog')" data-nav="travellog" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">LOG</a>
+    <a href="#about" onclick="navigate('about')" data-nav="about" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">ABOUT</a>
+    <a href="#gallery" onclick="navigate('gallery')" data-nav="gallery" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">GALLERY</a>
+    <a href="#support" onclick="navigate('support')" data-nav="support" class="nav-link font-mono-custom text-xs tracking-widest transition-colors" style="color:var(--text-muted);">SUPPORT</a>
+    <button onclick="navigate('booking')" class="btn-gold ml-4" style="padding:10px 20px;">BOOK NOW</button>
+  </div>
+  <!-- Mobile Menu -->
+  <button id="mobile-menu-btn" onclick="toggleMobileMenu()" class="md:hidden" style="color:var(--gold);">
+    <i data-lucide="menu" style="width:24px;height:24px;"></i>
+  </button>
+</nav>
+
+<!-- Mobile Menu -->
+<div id="mobile-menu" class="fixed inset-0 z-3500 hidden flex-col items-center justify-center gap-8" style="background:rgba(1,10,7,0.97); z-index:3500;">
+  <button onclick="toggleMobileMenu()" style="position:absolute;top:20px;right:20px;color:var(--gold);">✕</button>
+  <a href="#home" onclick="navigate('home');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Home</a>
+  <a href="#destinations" onclick="navigate('destinations');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Destinations</a>
+  <a href="#packages" onclick="navigate('packages');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Packages</a>
+  <a href="#travellog" onclick="navigate('travellog');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Travel Log</a>
+  <a href="#about" onclick="navigate('about');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">About</a>
+  <a href="#gallery" onclick="navigate('gallery');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Gallery</a>
+  <a href="#support" onclick="navigate('support');toggleMobileMenu()" class="font-display text-3xl" style="color:var(--gold);">Support</a>
+  <button onclick="navigate('booking');toggleMobileMenu()" class="btn-gold mt-4">BOOK NOW</button>
+</div>
+
+<!-- ========== VIEWS CONTAINER ========== -->
+<div id="app" style="padding-top:30px;">
+
+<!-- ===== HOME VIEW ===== -->
+<div id="view-home" class="view">
+
+  <!-- 1. Video Hero Section -->
+  <section class="hero-bg relative overflow-hidden flex items-center justify-center" style="min-height:100vh;">
+    <div class="absolute inset-0" style="background:linear-gradient(180deg, rgba(1,10,7,0.3) 0%, rgba(1,10,7,0.8) 100%);"></div>
+    <!-- Animated particles -->
+    <div id="particles-home" class="absolute inset-0 pointer-events-none overflow-hidden"></div>
+    <div class="relative z-10 text-center px-6 max-w-5xl">
+      <div class="font-mono-custom text-xs tracking-widest mb-6" style="color:var(--gold); opacity:0.8;">— BANGLADESH'S PREMIER HERITAGE EXPERIENCE —</div>
+      <h1 class="font-display font-black mb-6" style="font-size:clamp(3rem,8vw,7rem); line-height:0.95; letter-spacing:-2px;">
+        <span class="gold-text">Discover</span><br/>
+        <span style="color:#e8f5f0;">the Soul of</span><br/>
+        <span class="gold-text">Bangladesh</span>
+      </h1>
+      <p class="font-body text-xl mb-10 mx-auto" style="max-width:600px; color:rgba(232,245,240,0.75); font-style:italic; font-size:1.4rem;">
+        From the emerald depths of Ratargul to the golden spires of Kantajew — your luxury heritage journey begins here.
+      </p>
+      <div class="flex flex-wrap items-center justify-center gap-4">
+        <button onclick="navigate('packages')" class="btn-gold" style="font-size:0.7rem;">EXPLORE PACKAGES</button>
+        <button onclick="navigate('destinations')" class="btn-outline">64 DISTRICTS →</button>
+      </div>
+      <!-- Live counters -->
+      <div class="flex flex-wrap justify-center gap-8 mt-16">
+        <div class="text-center">
+          <div class="font-display font-black text-4xl gold-text" id="traveler-count">2,847</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted); letter-spacing:2px;">ACTIVE TRAVELERS</div>
+        </div>
+        <div style="width:1px; background:var(--border-subtle);"></div>
+        <div class="text-center">
+          <div class="font-display font-black text-4xl gold-text">64</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted); letter-spacing:2px;">DISTRICTS COVERED</div>
+        </div>
+        <div style="width:1px; background:var(--border-subtle);"></div>
+        <div class="text-center">
+          <div class="font-display font-black text-4xl gold-text">4.9★</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted); letter-spacing:2px;">TRAVELER RATING</div>
+        </div>
+        <div style="width:1px; background:var(--border-subtle);"></div>
+        <div class="text-center">
+          <div class="font-display font-black text-4xl gold-text">12k+</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted); letter-spacing:2px;">HAPPY GUESTS</div>
+        </div>
+      </div>
+    </div>
+    <!-- Scroll indicator -->
+    <div class="absolute bottom-10 left-1/2 transform -translate-x-1/2" style="animation:bounce 2s infinite;">
+      <div style="width:1px; height:60px; background:linear-gradient(var(--gold),transparent); margin:0 auto;"></div>
+    </div>
+  </section>
+
+  <!-- 2. bKash/Nagad Refund Banner -->
+  <section class="reveal" style="background:linear-gradient(90deg,rgba(194,65,12,0.15),rgba(234,179,8,0.1),rgba(194,65,12,0.15)); border-top:1px solid rgba(194,65,12,0.3); border-bottom:1px solid rgba(234,179,8,0.2);">
+    <div class="max-w-6xl mx-auto px-6 py-5 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-4">
+        <div class="rounded px-3 py-1" style="background:var(--orange-burn); font-family:'Space Mono',monospace; font-size:0.65rem; letter-spacing:1px; color:white;">GUARANTEED</div>
+        <span class="font-display text-lg" style="color:var(--gold-light);">Instant Refund via <span style="color:#e11d48;">bKash</span> & <span style="color:#f97316;">Nagad</span> — No Questions Asked</span>
+      </div>
+      <div class="flex items-center gap-6">
+        <div class="flex items-center gap-2 font-mono-custom text-xs" style="color:#6ee7b7; letter-spacing:1px;">
+          <span style="color:#22c55e;">✓</span> 100% Secure Payment
+        </div>
+        <div class="flex items-center gap-2 font-mono-custom text-xs" style="color:#6ee7b7; letter-spacing:1px;">
+          <span style="color:#22c55e;">✓</span> SSL Encrypted
+        </div>
+        <div class="flex items-center gap-2 font-mono-custom text-xs" style="color:#6ee7b7; letter-spacing:1px;">
+          <span style="color:#22c55e;">✓</span> 24/7 Support
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Journey Roadmap -->
+  <section class="py-24 px-6 reveal">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-16">
+        <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">HOW IT WORKS</div>
+        <h2 class="font-display font-black text-5xl gold-text">Your Journey Roadmap</h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-8" id="roadmap-grid">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Top 6 Curated Getaways -->
+  <section class="py-24 px-6" style="background:radial-gradient(ellipse at 50% 0%, rgba(2,44,34,0.4) 0%, transparent 70%);">
+    <div class="max-w-7xl mx-auto">
+      <div class="flex items-end justify-between mb-16 reveal">
+        <div>
+          <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">HANDPICKED FOR YOU</div>
+          <h2 class="font-display font-black text-5xl" style="color:#e8f5f0;">Curated <span class="gold-text">Getaways</span></h2>
+        </div>
+        <button onclick="navigate('destinations')" class="btn-outline hidden md:block">VIEW ALL 64 →</button>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="getaways-grid"></div>
+    </div>
+  </section>
+
+  <!-- 5. Founder's Choice Spotlight -->
+  <section class="py-24 px-6 reveal">
+    <div class="max-w-6xl mx-auto">
+      <div class="glass rounded-lg overflow-hidden">
+        <div class="grid grid-cols-1 md:grid-cols-2">
+          <div class="relative overflow-hidden" style="min-height:400px;">
+            <img class="lazy-img w-full h-full object-cover absolute inset-0"
+              data-src="https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=800&q=80"
+              src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"
+              alt="Founder's Choice"/>
+            <div class="absolute inset-0" style="background:linear-gradient(90deg,transparent,rgba(1,10,7,0.8));"></div>
+            <div class="absolute top-4 left-4 promo-badge px-3 py-1">
+              <span class="font-mono-custom text-xs" style="color:white; letter-spacing:1px;">FOUNDER'S PICK</span>
+            </div>
+          </div>
+          <div class="p-10 flex flex-col justify-center">
+            <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">FEBRUARY SPOTLIGHT</div>
+            <h3 class="font-display font-black text-4xl mb-4" style="color:#e8f5f0;">The Sundarbans <span class="gold-text">Canopy Suite</span></h3>
+            <p class="font-body mb-6" style="color:var(--text-muted); font-size:1.1rem; line-height:1.8;">
+              "There is no experience quite like waking up to the haunting call of a kingfisher above Bengal's primordial mangrove cathedral. This is not just a tour — it is a conversation with eternity."
+            </p>
+            <div class="font-display italic mb-6" style="color:var(--gold); font-size:0.95rem;">— Rafiqul Islam, Founder & CEO</div>
+            <div class="flex items-center gap-4">
+              <div>
+                <div class="font-mono-custom text-xs" style="color:var(--text-muted);">FROM</div>
+                <div class="font-display font-black text-3xl gold-text">৳45,000</div>
+                <div class="font-mono-custom text-xs" style="color:var(--text-muted);">PER PERSON / 3 NIGHTS</div>
+              </div>
+              <button onclick="navigate('booking')" class="btn-gold ml-6">RESERVE NOW</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. Media Mentions Slider -->
+  <section class="py-16 px-6 reveal" style="border-top:1px solid var(--border-subtle); border-bottom:1px solid var(--border-subtle);">
+    <div class="max-w-6xl mx-auto">
+      <div class="text-center mb-10">
+        <div class="font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">AS FEATURED IN</div>
+      </div>
+      <div class="grid grid-cols-2 md:grid-cols-5 gap-8 items-center">
+        <div class="text-center font-display font-black text-2xl" style="color:rgba(232,245,240,0.2);">The Daily Star</div>
+        <div class="text-center font-display font-black text-2xl" style="color:rgba(232,245,240,0.2);">Prothom Alo</div>
+        <div class="text-center font-display font-black text-xl" style="color:rgba(232,245,240,0.2);">BBC Travel</div>
+        <div class="text-center font-display font-black text-2xl" style="color:rgba(232,245,240,0.2);">The Business Standard</div>
+        <div class="text-center font-display font-black text-xl" style="color:rgba(232,245,240,0.2);">National Geographic</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Interactive Map Preview -->
+  <section class="py-24 px-6 reveal">
+    <div class="max-w-6xl mx-auto text-center">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">64 DISTRICTS</div>
+      <h2 class="font-display font-black text-5xl mb-4" style="color:#e8f5f0;">Explore <span class="gold-text">All of Bangladesh</span></h2>
+      <p class="font-body mb-10" style="color:var(--text-muted); font-size:1.2rem;">Click on any region to discover its unique heritage and hidden treasures.</p>
+      <div class="glass rounded-lg p-8 relative overflow-hidden" style="min-height:350px;">
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="region-grid"></div>
+      </div>
+      <button onclick="navigate('destinations')" class="btn-gold mt-8">VIEW FULL DISTRICT MAP</button>
+    </div>
+  </section>
+
+  <!-- 8. Cultural Heritage Section -->
+  <section class="py-24 px-6" style="background:linear-gradient(180deg, var(--dark-bg) 0%, rgba(2,44,34,0.3) 50%, var(--dark-bg) 100%);">
+    <div class="max-w-7xl mx-auto">
+      <div class="text-center mb-16 reveal">
+        <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">OUR HERITAGE</div>
+        <h2 class="font-display font-black text-5xl" style="color:#e8f5f0;">Living <span class="gold-text">Cultural Treasures</span></h2>
+      </div>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8" id="heritage-grid"></div>
+    </div>
+  </section>
+
+  <!-- 9. 24/7 Concierge Stats -->
+  <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.2); border-top:1px solid var(--border-subtle);">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-8 text-center">
+        <div class="reveal">
+          <div class="font-display font-black text-5xl gold-text mb-2" data-count="24">0</div>
+          <div class="font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">HOURS SUPPORT</div>
+        </div>
+        <div class="reveal">
+          <div class="font-display font-black text-5xl gold-text mb-2" data-count="7">0</div>
+          <div class="font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">DAYS A WEEK</div>
+        </div>
+        <div class="reveal">
+          <div class="font-display font-black text-5xl gold-text mb-2" data-count="98">0</div>
+          <div class="font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">% SATISFACTION</div>
+        </div>
+        <div class="reveal">
+          <div class="font-display font-black text-5xl gold-text mb-2" data-count="120">0</div>
+          <div class="font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">EXPERT GUIDES</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Advanced Footer -->
+  <footer class="py-16 px-6" style="background:rgba(1,5,3,0.9); border-top:1px solid var(--border-subtle);">
+    <div class="max-w-7xl mx-auto">
+      <div class="grid grid-cols-1 md:grid-cols-4 gap-10 mb-12">
+        <div>
+          <div class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 rounded flex items-center justify-center" style="background:linear-gradient(135deg,var(--gold),var(--orange-burn));">
+              <span style="font-family:'Playfair Display',serif; font-weight:900; color:var(--dark-bg);">ঐ</span>
+            </div>
+            <div class="font-display font-bold text-xl" style="color:var(--gold);">Oitijhyo BD</div>
+          </div>
+          <p class="font-body" style="color:var(--text-muted); font-size:1rem; line-height:1.8;">
+            Bangladesh's most trusted luxury eco-tourism and heritage tour specialist since 2015.
+          </p>
+        </div>
+        <div>
+          <div class="font-mono-custom text-xs tracking-widest mb-4" style="color:var(--gold);">QUICK LINKS</div>
+          <div class="flex flex-col gap-2">
+            <a onclick="navigate('destinations')" class="font-body cursor-none hover:text-yellow-400 transition-colors" style="color:var(--text-muted);">Destinations</a>
+            <a onclick="navigate('packages')" class="font-body cursor-none hover:text-yellow-400 transition-colors" style="color:var(--text-muted);">Packages</a>
+            <a onclick="navigate('booking')" class="font-body cursor-none hover:text-yellow-400 transition-colors" style="color:var(--text-muted);">Book a Tour</a>
+            <a onclick="navigate('travellog')" class="font-body cursor-none hover:text-yellow-400 transition-colors" style="color:var(--text-muted);">Travel Log</a>
+          </div>
+        </div>
+        <div>
+          <div class="font-mono-custom text-xs tracking-widest mb-4" style="color:var(--gold);">CONTACT US</div>
+          <div class="flex flex-col gap-2 font-body" style="color:var(--text-muted); font-size:1rem; line-height:2;">
+            <div>📍 House 12, Road 5, Gulshan-2, Dhaka</div>
+            <div>📞 +880 1711-234567</div>
+            <div>✉️ hello@oitijhyobd.com</div>
+          </div>
+        </div>
+        <div>
+          <div class="font-mono-custom text-xs tracking-widest mb-4" style="color:var(--gold);">NEWSLETTER</div>
+          <p class="font-body mb-3" style="color:var(--text-muted);">Join 10,000+ heritage enthusiasts.</p>
+          <div class="flex gap-2">
+            <input class="luxury-input" style="font-size:0.85rem;" placeholder="your@email.com"/>
+            <button class="btn-gold" style="padding:10px 16px; white-space:nowrap;">→</button>
+          </div>
+        </div>
+      </div>
+      <div class="section-divider mb-8"></div>
+      <div class="flex flex-wrap justify-between items-center gap-4">
+        <div class="font-mono-custom text-xs" style="color:var(--text-muted);">© 2025 OITIJHYO BD. ALL RIGHTS RESERVED.</div>
+        <div class="flex gap-4">
+          <span class="font-mono-custom text-xs" style="color:var(--text-muted);">Privacy Policy</span>
+          <span class="font-mono-custom text-xs" style="color:var(--text-muted);">Terms of Service</span>
+          <span class="font-mono-custom text-xs" style="color:var(--text-muted);">Cookie Policy</span>
+        </div>
+        <div class="flex items-center gap-2 font-mono-custom text-xs" style="color:var(--gold);">
+          <span style="color:#22c55e;">●</span> All systems operational
+        </div>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<!-- ===== DESTINATIONS VIEW ===== -->
+<div id="view-destinations" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <!-- Hero -->
+    <section class="relative py-24 px-6 text-center" style="background:linear-gradient(rgba(1,10,7,0.7),rgba(1,10,7,0.9)), url('https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1920&q=80') center/cover; min-height:50vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">DISCOVER BANGLADESH</div>
+      <h1 class="font-display font-black text-6xl mb-4 gold-text">The Explorer</h1>
+      <p class="font-body text-xl" style="color:rgba(232,245,240,0.7);">64 Districts. Infinite Stories.</p>
+    </section>
+
+    <!-- Search Section -->
+    <section class="py-10 px-6 sticky top-14 z-100" style="background:rgba(1,10,7,0.95); backdrop-filter:blur(20px); border-bottom:1px solid var(--border-subtle); z-index:100;">
+      <div class="max-w-4xl mx-auto">
+        <div class="flex gap-4">
+          <div class="flex-1 relative">
+            <input id="dest-search" class="luxury-input" placeholder="Search destinations, districts, or landmarks..." oninput="filterDestinations(this.value)"/>
+            <span style="position:absolute; right:16px; top:50%; transform:translateY(-50%); color:var(--text-muted);">🔍</span>
+          </div>
+          <select id="mood-filter" onchange="filterByMood(this.value)" class="luxury-input" style="width:auto; min-width:150px;">
+            <option value="all">All Moods</option>
+            <option value="adventure">🏕️ Adventure</option>
+            <option value="relax">🌊 Relax</option>
+            <option value="history">🏛️ History</option>
+            <option value="food">🍛 Food</option>
+          </select>
+        </div>
+        <!-- Mood Pills -->
+        <div class="flex flex-wrap gap-2 mt-4" id="mood-pills">
+          <button onclick="filterByMood('all')" class="mood-pill-btn active font-mono-custom text-xs px-4 py-2 rounded transition-all" style="background:var(--gold); color:var(--dark-bg);">ALL</button>
+          <button onclick="filterByMood('adventure')" class="mood-pill-btn font-mono-custom text-xs px-4 py-2 rounded transition-all" style="background:rgba(2,44,34,0.5); color:var(--text-muted); border:1px solid var(--border-subtle);">🏕️ ADVENTURE</button>
+          <button onclick="filterByMood('relax')" class="mood-pill-btn font-mono-custom text-xs px-4 py-2 rounded transition-all" style="background:rgba(2,44,34,0.5); color:var(--text-muted); border:1px solid var(--border-subtle);">🌊 RELAX</button>
+          <button onclick="filterByMood('history')" class="mood-pill-btn font-mono-custom text-xs px-4 py-2 rounded transition-all" style="background:rgba(2,44,34,0.5); color:var(--text-muted); border:1px solid var(--border-subtle);">🏛️ HISTORY</button>
+          <button onclick="filterByMood('food')" class="mood-pill-btn font-mono-custom text-xs px-4 py-2 rounded transition-all" style="background:rgba(2,44,34,0.5); color:var(--text-muted); border:1px solid var(--border-subtle);">🍛 FOOD</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 64 Districts Grid -->
+    <section class="py-12 px-6">
+      <div class="max-w-7xl mx-auto">
+        <div class="flex items-center justify-between mb-8">
+          <h2 class="font-display font-black text-3xl" style="color:#e8f5f0;">All <span class="gold-text">64 Districts</span></h2>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted);"><span id="dest-count">64</span> destinations found</div>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5" id="districts-grid"></div>
+      </div>
+    </section>
+
+    <!-- Weather Widget -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.2);">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">TRAVEL PLANNING</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Weather <span class="gold-text">Overview</span></h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="weather-grid"></div>
+      </div>
+    </section>
+
+    <!-- Safety Heatmap -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">TRAVELER SAFETY</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Safety <span class="gold-text">Index</span></h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="safety-grid"></div>
+      </div>
+    </section>
+
+    <!-- Local Dialect Guide -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.15);">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">LOCAL CULTURE</div>
+        <h2 class="font-display font-black text-4xl mb-8" style="color:#e8f5f0;">Dialect <span class="gold-text">Guide</span></h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="dialect-grid"></div>
+      </div>
+    </section>
+
+    <!-- Wildlife Guide -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">BIODIVERSITY</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Wildlife <span class="gold-text">You May Encounter</span></h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="wildlife-grid"></div>
+      </div>
+    </section>
+
+    <!-- Festival Calendar -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.2);">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">PLAN YOUR VISIT</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Festival <span class="gold-text">Calendar 2025</span></h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="festival-calendar"></div>
+      </div>
+    </section>
+
+    <!-- Virtual 360 Placeholder -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-6xl mx-auto">
+        <div class="glass rounded-lg overflow-hidden text-center p-16" style="position:relative;">
+          <div style="font-size:4rem; margin-bottom:1rem;">🌐</div>
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">COMING SOON</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Virtual 360° <span class="gold-text">Gallery</span></h2>
+          <p class="font-body mt-3" style="color:var(--text-muted);">Step inside the Sundarbans, Ratargul, and Kantajew Temple — all from your screen.</p>
+          <button class="btn-gold mt-6" onclick="showToast('360° Gallery launching Q3 2025!','info')">GET NOTIFIED</button>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== PACKAGES VIEW ===== -->
+<div id="view-packages" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <section class="relative py-24 px-6 text-center" style="background:linear-gradient(rgba(1,10,7,0.7),rgba(1,10,7,0.9)), url('https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1920&q=80') center/cover; min-height:40vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">PERFECTLY CRAFTED</div>
+      <h1 class="font-display font-black text-6xl gold-text">The Curator</h1>
+      <p class="font-body text-xl mt-3" style="color:rgba(232,245,240,0.7);">Tailor-made journeys for every kind of explorer.</p>
+    </section>
+
+    <section class="py-12 px-6">
+      <div class="max-w-7xl mx-auto">
+        <!-- Tab nav -->
+        <div class="flex items-center justify-between mb-10 flex-wrap gap-4">
+          <div class="flex gap-6 border-b" style="border-color:var(--border-subtle);">
+            <button onclick="switchPkgTab('luxury')" id="pkg-tab-luxury" class="pkg-tab active pb-3 font-mono-custom text-xs tracking-widest" style="color:var(--gold);">LUXURY</button>
+            <button onclick="switchPkgTab('budget')" id="pkg-tab-budget" class="pkg-tab pb-3 font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">BUDGET</button>
+            <button onclick="switchPkgTab('expedition')" id="pkg-tab-expedition" class="pkg-tab pb-3 font-mono-custom text-xs tracking-widest" style="color:var(--text-muted);">EXPEDITION</button>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="font-mono-custom text-xs" style="color:var(--text-muted);">PER NIGHT</span>
+            <div class="relative inline-flex items-center" onclick="toggleNightMode()" style="cursor:none;">
+              <div id="night-toggle" class="w-12 h-6 rounded-full transition-all" style="background:var(--border-subtle); position:relative;">
+                <div id="night-thumb" class="absolute top-1 left-1 w-4 h-4 rounded-full transition-all" style="background:var(--text-muted);"></div>
+              </div>
+            </div>
+            <span class="font-mono-custom text-xs" style="color:var(--text-muted);">TOTAL</span>
+          </div>
+        </div>
+
+        <!-- Early Bird Countdown -->
+        <div class="glass rounded-lg p-4 mb-8 flex flex-wrap items-center justify-between gap-4 reveal">
+          <div class="flex items-center gap-3">
+            <div class="promo-badge px-3 py-1">
+              <span class="font-mono-custom text-xs" style="color:white;">EARLY BIRD 15% OFF</span>
+            </div>
+            <span class="font-body" style="color:var(--gold-light);">Offer expires in:</span>
+          </div>
+          <div class="flex gap-3" id="countdown-timer">
+            <div class="text-center glass px-3 py-2 rounded"><div class="font-display font-black text-2xl gold-text" id="cd-days">05</div><div class="font-mono-custom text-xs" style="color:var(--text-muted);">DAYS</div></div>
+            <div class="text-center glass px-3 py-2 rounded"><div class="font-display font-black text-2xl gold-text" id="cd-hours">12</div><div class="font-mono-custom text-xs" style="color:var(--text-muted);">HRS</div></div>
+            <div class="text-center glass px-3 py-2 rounded"><div class="font-display font-black text-2xl gold-text" id="cd-mins">44</div><div class="font-mono-custom text-xs" style="color:var(--text-muted);">MIN</div></div>
+            <div class="text-center glass px-3 py-2 rounded"><div class="font-display font-black text-2xl gold-text" id="cd-secs">30</div><div class="font-mono-custom text-xs" style="color:var(--text-muted);">SEC</div></div>
+          </div>
+        </div>
+
+        <!-- Package Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12" id="packages-grid"></div>
+
+        <!-- Compare Packages -->
+        <section class="reveal mt-12">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">SIDE BY SIDE</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Compare <span class="gold-text">Packages</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="compare-grid"></div>
+        </section>
+
+        <!-- Group Discount Banner -->
+        <section class="py-10 reveal mt-12">
+          <div class="glass rounded-lg p-8 text-center">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">GROUP BOOKINGS</div>
+            <h3 class="font-display font-black text-3xl mb-4" style="color:#e8f5f0;">Travel Together, <span class="gold-text">Save More</span></h3>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mt-6" id="group-discounts"></div>
+          </div>
+        </section>
+
+        <!-- Meal Plan Preview -->
+        <section class="py-10 reveal">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">GASTRONOMY</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Meal Plan <span class="gold-text">Highlights</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="meal-plans"></div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== BOOKING VIEW ===== -->
+<div id="view-booking" class="view">
+  <div style="padding-top:80px; min-height:100vh; padding-bottom:60px;">
+    <section class="py-16 px-6">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12">
+          <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">RESERVE YOUR JOURNEY</div>
+          <h1 class="font-display font-black text-5xl gold-text">The Concierge</h1>
+        </div>
+
+        <!-- Step Indicators -->
+        <div class="flex items-center justify-center mb-12 gap-2" id="step-indicators"></div>
+
+        <!-- Step Forms -->
+        <div class="glass rounded-lg p-8" id="booking-form-container"></div>
+
+        <!-- Cost Breakdown -->
+        <div class="glass rounded-lg p-6 mt-6" id="cost-breakdown-panel">
+          <div class="font-mono-custom text-xs tracking-widest mb-4" style="color:var(--gold);">LIVE COST BREAKDOWN</div>
+          <div id="cost-details" class="font-body" style="color:var(--text-muted);"></div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== ABOUT VIEW ===== -->
+<div id="view-about" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <section class="relative py-24 px-6 text-center" style="background:linear-gradient(rgba(1,10,7,0.6),rgba(1,10,7,0.9)), url('https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=1920&q=80') center/cover; min-height:50vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">OUR STORY</div>
+      <h1 class="font-display font-black text-6xl gold-text">The Legacy</h1>
+      <p class="font-body text-xl mt-3" style="color:rgba(232,245,240,0.7);">Rooted in heritage. Driven by passion.</p>
+    </section>
+
+    <!-- Timeline -->
+    <section class="py-20 px-6">
+      <div class="max-w-4xl mx-auto">
+        <div class="text-center mb-12 reveal">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">OUR JOURNEY</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">A Decade of <span class="gold-text">Heritage Tourism</span></h2>
+        </div>
+        <div class="relative pl-8 border-l" style="border-color:var(--border-subtle);" id="timeline-container"></div>
+      </div>
+    </section>
+
+    <!-- Meet the Guides -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.2);">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">THE TEAM</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Meet Our <span class="gold-text">Expert Guides</span></h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-4 gap-6" id="guides-grid"></div>
+      </div>
+    </section>
+
+    <!-- Sustainability Manifesto -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-4xl mx-auto glass rounded-lg p-10 text-center">
+        <div style="font-size:3rem; margin-bottom:1rem;">🌿</div>
+        <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">ECO COMMITMENT</div>
+        <h2 class="font-display font-black text-4xl mb-6" style="color:#e8f5f0;">Our Sustainability <span class="gold-text">Manifesto</span></h2>
+        <p class="font-body text-xl mb-8" style="color:var(--text-muted); line-height:1.8; font-style:italic;">
+          "We believe travel must leave the land richer than it found it. For every tour booked, we plant 10 trees in Sajek Valley. Our eco-resorts run on solar power, our boats on biofuel, and our guides on passion."
+        </p>
+        <div class="grid grid-cols-3 gap-6">
+          <div class="text-center">
+            <div class="font-display font-black text-4xl" style="color:#22c55e;">50k+</div>
+            <div class="font-mono-custom text-xs" style="color:var(--text-muted);">TREES PLANTED</div>
+          </div>
+          <div class="text-center">
+            <div class="font-display font-black text-4xl" style="color:#22c55e;">100%</div>
+            <div class="font-mono-custom text-xs" style="color:var(--text-muted);">SOLAR RESORTS</div>
+          </div>
+          <div class="text-center">
+            <div class="font-display font-black text-4xl" style="color:#22c55e;">0</div>
+            <div class="font-mono-custom text-xs" style="color:var(--text-muted);">PLASTIC POLICY</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Awards -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.15);">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">RECOGNITION</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Awards & <span class="gold-text">Honours</span></h2>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="awards-grid"></div>
+      </div>
+    </section>
+
+    <!-- Careers -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-4xl mx-auto text-center">
+        <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">JOIN US</div>
+        <h2 class="font-display font-black text-4xl mb-6" style="color:#e8f5f0;">Open <span class="gold-text">Positions</span></h2>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="careers-grid"></div>
+      </div>
+    </section>
+
+    <!-- CSR Section -->
+    <section class="py-16 px-6 reveal" style="background:rgba(2,44,34,0.2);">
+      <div class="max-w-6xl mx-auto">
+        <div class="text-center mb-10">
+          <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">GIVING BACK</div>
+          <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Community <span class="gold-text">Impact</span></h2>
+        </div>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="csr-grid"></div>
+      </div>
+    </section>
+
+    <!-- Partnership Grid -->
+    <section class="py-16 px-6 reveal">
+      <div class="max-w-6xl mx-auto text-center">
+        <div class="font-mono-custom text-xs tracking-widest mb-8" style="color:var(--text-muted);">OUR TRUSTED PARTNERS</div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-6" id="partners-grid"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== TRAVEL LOG VIEW ===== -->
+<div id="view-travellog" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <section class="py-20 px-6" style="background:linear-gradient(rgba(1,10,7,0.8),rgba(1,10,7,0.95)), url('https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=1920&q=80') center/cover; min-height:40vh; display:flex; align-items:center; justify-content:center; flex-direction:column; text-align:center;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">STORIES FROM THE ROAD</div>
+      <h1 class="font-display font-black text-6xl gold-text">The Storyteller</h1>
+    </section>
+
+    <section class="py-12 px-6">
+      <div class="max-w-7xl mx-auto">
+        <!-- Category Cloud -->
+        <div class="flex flex-wrap gap-2 mb-10 reveal" id="category-cloud"></div>
+
+        <!-- Featured Post -->
+        <div class="glass rounded-lg overflow-hidden mb-12 reveal">
+          <div class="grid grid-cols-1 md:grid-cols-2">
+            <img class="lazy-img w-full h-80 object-cover" data-src="https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?w=800&q=80" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Featured"/>
+            <div class="p-8 flex flex-col justify-center">
+              <div class="flex items-center gap-2 mb-3">
+                <span class="font-mono-custom text-xs px-2 py-1 rounded" style="background:var(--orange-burn); color:white; font-size:0.6rem;">FEATURED</span>
+                <span class="font-mono-custom text-xs" style="color:var(--text-muted);">MARCH 2025</span>
+              </div>
+              <h2 class="font-display font-black text-3xl mb-3" style="color:#e8f5f0;">48 Hours in <span class="gold-text">Sylhet's Tea Gardens</span></h2>
+              <p class="font-body mb-4" style="color:var(--text-muted); font-size:1.05rem; line-height:1.8;">The morning mist clings to the emerald terraces like a secret told in whispers. Sreemangal is not a destination — it is a state of mind that smells of first-flush Assam and dew-kissed earth.</p>
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full" style="background:var(--emerald-mid); display:flex; align-items:center; justify-content:center; font-size:0.8rem;">NR</div>
+                <div>
+                  <div class="font-body text-sm" style="color:#e8f5f0;">Nadia Rahman</div>
+                  <div class="font-mono-custom text-xs" style="color:var(--text-muted);">PRO TRAVELER</div>
+                </div>
+                <button onclick="showToast('Opening full article...','success')" class="btn-outline ml-auto" style="padding:8px 16px; font-size:0.6rem;">READ MORE</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Blog Grid -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12" id="blog-grid"></div>
+
+        <!-- Recipe Guide -->
+        <section class="reveal mt-12">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">TASTE OF BANGLADESH</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Regional <span class="gold-text">Recipe Guides</span></h2>
+          </div>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-4" id="recipe-grid"></div>
+        </section>
+
+        <!-- Gear Review -->
+        <section class="reveal mt-12" style="background:rgba(2,44,34,0.15); padding:40px; border-radius:8px;">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">WHAT TO PACK</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Gear <span class="gold-text">Reviews</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="gear-grid"></div>
+        </section>
+
+        <!-- Podcast Mockup -->
+        <section class="reveal mt-12">
+          <div class="glass rounded-lg p-8">
+            <div class="flex items-center gap-6">
+              <div class="w-20 h-20 rounded-lg flex items-center justify-center text-3xl" style="background:linear-gradient(135deg,var(--gold),var(--orange-burn));">🎙</div>
+              <div class="flex-1">
+                <div class="font-mono-custom text-xs tracking-widest mb-1" style="color:var(--gold);">HERITAGE VOICES PODCAST</div>
+                <h3 class="font-display font-black text-2xl" style="color:#e8f5f0;">EP.42: The Lost Temples of Bogura</h3>
+                <p class="font-body" style="color:var(--text-muted);">Historian Prof. Asad discusses the Mahasthangarh complex</p>
+              </div>
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full btn-gold flex items-center justify-center" onclick="showToast('▶ Playing Episode 42...','success')" style="cursor:none;">▶</div>
+                <div class="font-mono-custom text-xs" style="color:var(--text-muted);">42:18</div>
+              </div>
+            </div>
+            <!-- Progress bar mockup -->
+            <div class="mt-4 h-1 rounded-full" style="background:var(--border-subtle);">
+              <div class="h-1 rounded-full" style="width:35%; background:linear-gradient(90deg,var(--gold),var(--orange-burn));"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Newsletter -->
+        <section class="reveal mt-12">
+          <div class="text-center glass rounded-lg p-10">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">INNER CIRCLE</div>
+            <h2 class="font-display font-black text-4xl mb-4" style="color:#e8f5f0;">Join 10,000+ <span class="gold-text">Heritage Enthusiasts</span></h2>
+            <p class="font-body mb-6" style="color:var(--text-muted);">Weekly curated stories, exclusive deals, and hidden gems — straight to your inbox.</p>
+            <div class="flex max-w-md mx-auto gap-3">
+              <input class="luxury-input flex-1" placeholder="your@email.com" id="newsletter-email"/>
+              <button onclick="subscribeNewsletter()" class="btn-gold" style="white-space:nowrap;">SUBSCRIBE</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== SUPPORT VIEW ===== -->
+<div id="view-support" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <section class="py-20 px-6 text-center" style="background:linear-gradient(rgba(1,10,7,0.7),rgba(1,10,7,0.9)), url('https://images.unsplash.com/photo-1486312338219-ce68d2c6f44d?w=1920&q=80') center/cover; min-height:35vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">WE'RE HERE FOR YOU</div>
+      <h1 class="font-display font-black text-6xl gold-text">Support Center</h1>
+    </section>
+
+    <section class="py-12 px-6">
+      <div class="max-w-6xl mx-auto">
+
+        <!-- Office Cards -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-12 reveal">
+          <div class="glass rounded-lg p-6">
+            <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">DHAKA HQ</div>
+            <div class="font-display font-black text-xl mb-2" style="color:#e8f5f0;">Head Office</div>
+            <div class="font-body" style="color:var(--text-muted); line-height:2;">📍 House 12, Road 5, Gulshan-2<br/>📞 +880 1711-234567<br/>⏰ Sat-Thu: 9am–8pm</div>
+          </div>
+          <div class="glass rounded-lg p-6">
+            <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">SYLHET BRANCH</div>
+            <div class="font-display font-black text-xl mb-2" style="color:#e8f5f0;">North East Hub</div>
+            <div class="font-body" style="color:var(--text-muted); line-height:2;">📍 Zindabazar, Sylhet City<br/>📞 +880 1711-345678<br/>⏰ Sat-Thu: 9am–7pm</div>
+          </div>
+          <div class="glass rounded-lg p-6">
+            <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">CHITTAGONG BRANCH</div>
+            <div class="font-display font-black text-xl mb-2" style="color:#e8f5f0;">Port City Office</div>
+            <div class="font-body" style="color:var(--text-muted); line-height:2;">📍 GEC Circle, Chittagong<br/>📞 +880 1711-456789<br/>⏰ Sat-Thu: 9am–7pm</div>
+          </div>
+        </div>
+
+        <!-- FAQ Accordion -->
+        <div class="mb-12 reveal">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">QUICK ANSWERS</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Frequently Asked <span class="gold-text">Questions</span></h2>
+          </div>
+          <div class="max-w-3xl mx-auto">
+            <input id="faq-search" class="luxury-input mb-6" placeholder="Search FAQs..." oninput="filterFaqs(this.value)"/>
+            <div id="faq-container"></div>
+          </div>
+        </div>
+
+        <!-- Contact Form -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 reveal">
+          <div>
+            <div class="font-mono-custom text-xs tracking-widest mb-6" style="color:var(--gold);">SEND A MESSAGE</div>
+            <div class="flex flex-col gap-4">
+              <div>
+                <input class="luxury-input" id="support-name" placeholder="Your Full Name"/>
+                <div class="validation-msg text-xs mt-1" id="support-name-msg" style="color:#ef4444;"></div>
+              </div>
+              <div>
+                <input class="luxury-input" id="support-email" type="email" placeholder="Email Address"/>
+                <div class="validation-msg text-xs mt-1" id="support-email-msg" style="color:#ef4444;"></div>
+              </div>
+              <div>
+                <input class="luxury-input" id="support-phone" placeholder="+8801XXXXXXXXX"/>
+                <div class="validation-msg text-xs mt-1" id="support-phone-msg" style="color:#ef4444;"></div>
+              </div>
+              <select class="luxury-input">
+                <option>General Inquiry</option>
+                <option>Booking Support</option>
+                <option>Refund Request</option>
+                <option>Complaint</option>
+                <option>Feedback</option>
+              </select>
+              <textarea class="luxury-input" rows="4" placeholder="Describe your query..."></textarea>
+              <button onclick="submitSupportForm()" class="btn-gold">SEND MESSAGE</button>
+            </div>
+          </div>
+          <div>
+            <div class="font-mono-custom text-xs tracking-widest mb-6" style="color:var(--gold);">EMERGENCY CONTACTS</div>
+            <div class="flex flex-col gap-4" id="emergency-contacts"></div>
+            <!-- Wall of Love -->
+            <div class="mt-8">
+              <div class="font-mono-custom text-xs tracking-widest mb-4" style="color:var(--gold);">SOCIAL LOVE</div>
+              <div class="grid grid-cols-3 gap-2" id="social-love-grid"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Appointment Scheduler -->
+        <div class="glass rounded-lg p-8 reveal">
+          <div class="text-center mb-6">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">FREE CONSULTATION</div>
+            <h2 class="font-display font-black text-3xl" style="color:#e8f5f0;">Schedule an <span class="gold-text">Appointment</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div>
+              <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">PREFERRED DATE</label>
+              <input type="date" class="luxury-input" style="color-scheme:dark;"/>
+            </div>
+            <div>
+              <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">PREFERRED TIME</label>
+              <select class="luxury-input">
+                <option>9:00 AM</option><option>10:00 AM</option><option>11:00 AM</option>
+                <option>2:00 PM</option><option>3:00 PM</option><option>4:00 PM</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">CONSULTATION TYPE</label>
+              <select class="luxury-input">
+                <option>Video Call</option><option>Phone Call</option><option>In-Person (Dhaka)</option>
+              </select>
+            </div>
+          </div>
+          <div class="text-center mt-6">
+            <button onclick="showToast('Appointment request sent! We will confirm via SMS.','success')" class="btn-gold">BOOK FREE CONSULTATION</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- ===== GALLERY VIEW ===== -->
+<div id="view-gallery" class="view">
+  <div style="padding-top:80px; min-height:100vh;">
+    <section class="py-20 px-6 text-center" style="background:linear-gradient(rgba(1,10,7,0.6),rgba(1,10,7,0.9)), url('https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=1920&q=80') center/cover; min-height:40vh; display:flex; align-items:center; justify-content:center; flex-direction:column;">
+      <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--orange-burn);">VISUAL STORIES</div>
+      <h1 class="font-display font-black text-6xl gold-text">The Mosaic</h1>
+    </section>
+
+    <section class="py-12 px-6">
+      <div class="max-w-7xl mx-auto">
+        <!-- Filter Buttons -->
+        <div class="flex flex-wrap gap-3 mb-8 justify-center reveal" id="gallery-filters"></div>
+
+        <!-- Masonry Grid -->
+        <div class="masonry-grid mb-12" id="masonry-grid"></div>
+
+        <!-- Video Testimonials -->
+        <section class="reveal mt-12">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">REAL EXPERIENCES</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Video <span class="gold-text">Testimonials</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="video-testimonials"></div>
+        </section>
+
+        <!-- Guest of the Month -->
+        <section class="reveal mt-12">
+          <div class="glass rounded-lg overflow-hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2">
+              <img class="lazy-img w-full h-80 object-cover" data-src="https://images.unsplash.com/photo-1502003148287-a82ef80a6abc?w=800&q=80" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Guest"/>
+              <div class="p-8 flex flex-col justify-center">
+                <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">GUEST OF THE MONTH</div>
+                <h3 class="font-display font-black text-3xl mb-3" style="color:#e8f5f0;">Tahmina <span class="gold-text">Sultana</span></h3>
+                <div class="stars mb-3">★★★★★</div>
+                <p class="font-body mb-4" style="color:var(--text-muted); font-size:1.1rem; line-height:1.8; font-style:italic;">"Oitijhyo BD didn't just take me to places — they took me back in time. The Kantajew Temple at sunset, the boatman's song on the Jamuna — I found Bangladesh's soul."</p>
+                <div class="font-body text-sm" style="color:var(--text-muted);">Photographer | Travelled to 12 Districts</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Drone Footage -->
+        <section class="reveal mt-12">
+          <div class="text-center mb-8">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">AERIAL VIEWS</div>
+            <h2 class="font-display font-black text-4xl" style="color:#e8f5f0;">Drone <span class="gold-text">Footage</span></h2>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="drone-grid"></div>
+        </section>
+
+        <!-- High-res Download Zone -->
+        <section class="reveal mt-12">
+          <div class="glass rounded-lg p-8 text-center">
+            <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--gold);">FREE WALLPAPERS</div>
+            <h2 class="font-display font-black text-4xl mb-4" style="color:#e8f5f0;">Download <span class="gold-text">High-Res Photos</span></h2>
+            <p class="font-body mb-6" style="color:var(--text-muted);">30+ curated 4K wallpapers of Bangladesh's most breathtaking landscapes.</p>
+            <button onclick="showToast('Download pack preparing... (12 images, 45MB)','success')" class="btn-gold">DOWNLOAD FREE PACK</button>
+          </div>
+        </section>
+      </div>
+    </section>
+  </div>
+</div>
+
+</div><!-- end #app -->
+
+<!-- Modal -->
+<div class="modal-overlay" id="modal-overlay" onclick="closeModal()">
+  <div class="glass-dark rounded-lg p-8 max-w-lg w-full mx-4" onclick="event.stopPropagation()" id="modal-content"></div>
+</div>
+
+<script>
+// ============================================================
+// OBSERVER-BASED STATE MANAGEMENT SYSTEM
+// ============================================================
+const StateManager = (function() {
+  const _state = {
+    currentView: 'home',
+    bookingStep: 1,
+    bookingData: {
+      destination: '', package: '', persons: 1, days: 3,
+      transport: 'boat', addons: [], promoCode: '', totalCost: 0,
+      guestName: '', guestEmail: '', guestPhone: '', guestNationality: 'BD',
+      paymentMethod: 'bkash'
+    },
+    packageTab: 'luxury',
+    perNightMode: false,
+    galleryFilter: 'all',
+    destFilter: { search: '', mood: 'all' }
+  };
+
+  const _observers = {};
+
+  function subscribe(key, fn) {
+    if (!_observers[key]) _observers[key] = [];
+    _observers[key].push(fn);
+  }
+
+  function emit(key) {
+    if (_observers[key]) _observers[key].forEach(fn => fn(_state[key]));
+  }
+
+  function set(key, val) {
+    _state[key] = val;
+    emit(key);
+  }
+
+  function get(key) {
+    return _state[key];
+  }
+
+  function setNested(key, subKey, val) {
+    _state[key][subKey] = val;
+    emit(key);
+  }
+
+  return { subscribe, set, get, setNested };
+})();
+
+// ============================================================
+// ROUTER & NAVIGATION
+// ============================================================
+const VIEWS = ['home','destinations','packages','booking','about','travellog','support','gallery'];
+
+function navigate(viewName, pushState = true) {
+  if (!VIEWS.includes(viewName)) return;
+  const prev = StateManager.get('currentView');
+  if (prev === viewName) return;
+
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.remove('active', 'slide-in');
+    v.style.display = 'none';
+  });
+
+  const el = document.getElementById(`view-${viewName}`);
+  if (el) {
+    el.style.display = 'block';
+    requestAnimationFrame(() => {
+      el.classList.add('active', 'slide-in');
+    });
+  }
+
+  StateManager.set('currentView', viewName);
+
+  document.querySelectorAll('.nav-link').forEach(link => {
+    const isActive = link.getAttribute('data-nav') === viewName;
+    link.style.color = isActive ? 'var(--gold)' : 'var(--text-muted)';
+  });
+
+  if (pushState) {
+    history.pushState({ view: viewName }, '', `#${viewName}`);
+  }
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  setTimeout(initRevealObserver, 200);
+}
+
+window.addEventListener('popstate', (e) => {
+  const view = e.state?.view || (location.hash.replace('#','') || 'home');
+  if (VIEWS.includes(view)) navigate(view, false);
+});
+
+// Deep linking on load
+window.addEventListener('DOMContentLoaded', () => {
+  const hash = location.hash.replace('#','');
+  const startView = VIEWS.includes(hash) ? hash : 'home';
+  navigate(startView, false);
+  initAll();
+});
+
+// ============================================================
+// CURSOR
+// ============================================================
+const cursor = document.getElementById('custom-cursor');
+const cursorDot = document.getElementById('cursor-dot');
+let mx = 0, my = 0, cx = 0, cy = 0;
+
+document.addEventListener('mousemove', e => {
+  mx = e.clientX; my = e.clientY;
+  cursorDot.style.left = mx + 'px';
+  cursorDot.style.top = my + 'px';
+});
+
+function animateCursor() {
+  cx += (mx - cx) * 0.15;
+  cy += (my - cy) * 0.15;
+  cursor.style.left = cx + 'px';
+  cursor.style.top = cy + 'px';
+  requestAnimationFrame(animateCursor);
+}
+animateCursor();
+
+document.addEventListener('mousedown', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(0.8)';
+  cursor.style.background = 'rgba(234,179,8,0.4)';
+});
+document.addEventListener('mouseup', () => {
+  cursor.style.transform = 'translate(-50%,-50%) scale(1)';
+  cursor.style.background = 'transparent';
+});
+
+// ============================================================
+// SCROLL PROGRESS
+// ============================================================
+window.addEventListener('scroll', () => {
+  const scroll = window.scrollY;
+  const total = document.body.scrollHeight - window.innerHeight;
+  const pct = total > 0 ? (scroll / total) * 100 : 0;
+  document.getElementById('progress-bar').style.width = pct + '%';
+
+  const nav = document.getElementById('main-nav');
+  nav.classList.toggle('scrolled', scroll > 80);
+});
+
+// ============================================================
+// INTERSECTION OBSERVER — REVEAL & LAZY IMAGES
+// ============================================================
+function initRevealObserver() {
+  const revealEls = document.querySelectorAll('.reveal:not(.visible), .reveal-left:not(.visible), .reveal-right:not(.visible)');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+        observer.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.1 });
+  revealEls.forEach(el => observer.observe(el));
+
+  // Lazy images
+  const imgs = document.querySelectorAll('.lazy-img[data-src]');
+  const imgObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const img = e.target;
+        img.src = img.dataset.src;
+        img.onload = () => img.classList.add('loaded');
+        imgObs.unobserve(img);
+      }
+    });
+  }, { threshold: 0.05 });
+  imgs.forEach(img => imgObs.observe(img));
+
+  // Count-up animation
+  const counters = document.querySelectorAll('[data-count]');
+  const countObs = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        const el = e.target;
+        const target = parseInt(el.dataset.count);
+        let current = 0;
+        const step = Math.ceil(target / 60);
+        const timer = setInterval(() => {
+          current = Math.min(current + step, target);
+          el.textContent = current;
+          if (current >= target) clearInterval(timer);
+        }, 20);
+        countObs.unobserve(el);
+      }
+    });
+  }, { threshold: 0.5 });
+  counters.forEach(c => countObs.observe(c));
+}
+
+// ============================================================
+// TOAST NOTIFICATIONS
+// ============================================================
+function showToast(msg, type = 'info') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  const colors = { success: 'var(--emerald-bright)', error: '#ef4444', info: 'var(--gold)', warning: 'var(--orange-burn)' };
+  const icons = { success: '✓', error: '✕', info: 'ℹ', warning: '⚠' };
+  toast.className = 'toast';
+  toast.style.borderColor = colors[type];
+  toast.innerHTML = `<span style="color:${colors[type]}; margin-right:8px;">${icons[type]}</span>${msg}`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 4200);
+}
+
+// ============================================================
+// BOOKING SYSTEM — 5 STEP FORM
+// ============================================================
+const BookingEngine = {
+  BASE_PRICES: { sundarbans: 12000, ratargul: 8000, kantajew: 6500, cox: 9000, sajek: 7500, srimangal: 5500 },
+  TRANSPORT_COSTS: { boat: 2500, jeep: 1800, helicopter: 15000, car: 1200 },
+  ADDON_PRICES: { photography: 3500, extra_bed: 1200, private_guide: 4000, spa: 2800, special_meal: 800 },
+  PROMO_CODES: { 'HERITAGE20': 0.20, 'ROYALBENGAL': 0.15, 'OITIJHYO10': 0.10 },
+
+  calculate() {
+    const d = StateManager.get('bookingData');
+    const base = (this.BASE_PRICES[d.destination] || 8000) * d.persons * d.days;
+    const transport = (this.TRANSPORT_COSTS[d.transport] || 0) * d.persons;
+    const addons = d.addons.reduce((sum, a) => sum + (this.ADDON_PRICES[a] || 0), 0);
+    const subtotal = base + transport + addons;
+    const discountRate = this.PROMO_CODES[d.promoCode?.toUpperCase()] || 0;
+    const discount = subtotal * discountRate;
+    const total = subtotal - discount;
+    StateManager.setNested('bookingData', 'totalCost', total);
+    return { base, transport, addons, subtotal, discount, total, discountRate };
+  },
+
+  renderCostBreakdown() {
+    const costs = this.calculate();
+    const d = StateManager.get('bookingData');
+    const panel = document.getElementById('cost-details');
+    if (!panel) return;
+    panel.innerHTML = `
+      <div class="grid grid-cols-2 gap-2" style="font-size:0.95rem;">
+        <div style="color:var(--text-muted);">Base Price (${d.destination || '—'}) × ${d.persons} persons × ${d.days} days</div>
+        <div class="text-right" style="color:#e8f5f0;">৳${costs.base.toLocaleString()}</div>
+        <div style="color:var(--text-muted);">Transport (${d.transport})</div>
+        <div class="text-right" style="color:#e8f5f0;">৳${costs.transport.toLocaleString()}</div>
+        <div style="color:var(--text-muted);">Add-ons</div>
+        <div class="text-right" style="color:#e8f5f0;">৳${costs.addons.toLocaleString()}</div>
+        <div style="color:var(--text-muted);">Subtotal</div>
+        <div class="text-right" style="color:#e8f5f0;">৳${costs.subtotal.toLocaleString()}</div>
+        ${costs.discount > 0 ? `<div style="color:#22c55e;">Promo Discount (${(costs.discountRate*100).toFixed(0)}%)</div><div class="text-right" style="color:#22c55e;">-৳${costs.discount.toLocaleString()}</div>` : ''}
+        <div class="col-span-2" style="height:1px; background:var(--border-subtle); margin:4px 0;"></div>
+        <div class="font-mono-custom text-xs tracking-widest" style="color:var(--gold);">TOTAL</div>
+        <div class="text-right font-display font-black text-2xl gold-text">৳${costs.total.toLocaleString()}</div>
+      </div>
+    `;
+  }
+};
+
+StateManager.subscribe('bookingData', () => BookingEngine.renderCostBreakdown());
+
+function renderBookingSteps() {
+  const stepsContainer = document.getElementById('step-indicators');
+  const formContainer = document.getElementById('booking-form-container');
+  if (!stepsContainer || !formContainer) return;
+
+  const step = StateManager.get('bookingStep');
+  const labels = ['Journey', 'Guests', 'Add-ons', 'Payment', 'Confirm'];
+
+  stepsContainer.innerHTML = labels.map((label, i) => {
+    const num = i + 1;
+    let cls = 'step-indicator w-10 h-10 rounded-full flex items-center justify-center font-mono-custom text-xs transition-all';
+    let style = '';
+    if (num === step) { style = 'background:var(--gold); color:var(--dark-bg); transform:scale(1.2)'; }
+    else if (num < step) { style = 'background:var(--emerald-bright); color:white'; }
+    else { style = 'background:var(--border-subtle); color:var(--text-muted)'; }
+    return `
+      <div class="flex items-center gap-2">
+        <div class="${cls}" style="${style}">${num < step ? '✓' : num}</div>
+        <span class="font-mono-custom text-xs hidden sm:block" style="color:${num===step?'var(--gold)':'var(--text-muted)'};">${label.toUpperCase()}</span>
+        ${i < 4 ? '<div style="width:30px; height:1px; background:var(--border-subtle); margin:0 4px;"></div>' : ''}
+      </div>
+    `;
+  }).join('');
+
+  const steps = [renderStep1, renderStep2, renderStep3, renderStep4, renderStep5];
+  formContainer.innerHTML = steps[step - 1]();
+  BookingEngine.renderCostBreakdown();
+}
+
+function renderStep1() {
+  return `
+    <h3 class="font-display font-black text-3xl mb-6" style="color:#e8f5f0;">Select Your <span class="gold-text">Journey</span></h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">DESTINATION</label>
+        <select class="luxury-input" onchange="updateBooking('destination',this.value)">
+          <option value="">-- Select Destination --</option>
+          <option value="sundarbans">Sundarbans Eco-Lodge (Khulna)</option>
+          <option value="ratargul">Ratargul Swamp Forest (Sylhet)</option>
+          <option value="kantajew">Kantajew Temple Heritage (Dinajpur)</option>
+          <option value="cox">Cox's Bazar Luxury Resort</option>
+          <option value="sajek">Sajek Valley Cloud Camp</option>
+          <option value="srimangal">Srimangal Tea Estate Bungalow</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">TRANSPORT TYPE</label>
+        <select class="luxury-input" onchange="updateBooking('transport',this.value)">
+          <option value="boat">Traditional Wooden Boat (+৳2,500/person)</option>
+          <option value="jeep">4×4 Expedition Jeep (+৳1,800/person)</option>
+          <option value="car">Private Car (+৳1,200/person)</option>
+          <option value="helicopter">Helicopter Charter (+৳15,000/person)</option>
+        </select>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">NUMBER OF GUESTS</label>
+        <input type="number" min="1" max="20" value="1" class="luxury-input" onchange="updateBooking('persons',parseInt(this.value)||1)"/>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">NUMBER OF NIGHTS</label>
+        <input type="number" min="1" max="14" value="3" class="luxury-input" onchange="updateBooking('days',parseInt(this.value)||1)"/>
+      </div>
+    </div>
+    <div class="flex justify-end mt-8">
+      <button onclick="nextStep()" class="btn-gold">NEXT: GUEST PROFILE →</button>
+    </div>
+  `;
+}
+
+function renderStep2() {
+  return `
+    <h3 class="font-display font-black text-3xl mb-6" style="color:#e8f5f0;">Guest <span class="gold-text">Profile</span></h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">FULL NAME</label>
+        <input class="luxury-input" id="g-name" placeholder="Your full name" oninput="validateAndUpdate('guestName',this)"/>
+        <div id="g-name-err" class="text-xs mt-1" style="color:#ef4444;"></div>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">EMAIL ADDRESS</label>
+        <input class="luxury-input" id="g-email" type="email" placeholder="email@example.com" oninput="validateAndUpdate('guestEmail',this)"/>
+        <div id="g-email-err" class="text-xs mt-1" style="color:#ef4444;"></div>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">BANGLADESHI PHONE (+8801XXXXXXXXX)</label>
+        <input class="luxury-input" id="g-phone" placeholder="+8801711234567" oninput="validatePhone(this)"/>
+        <div id="g-phone-err" class="text-xs mt-1" style="color:#ef4444;"></div>
+      </div>
+      <div>
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">NATIONALITY</label>
+        <select class="luxury-input" onchange="updateBooking('guestNationality',this.value)">
+          <option value="BD">Bangladeshi</option>
+          <option value="OTHER">Foreign National</option>
+        </select>
+      </div>
+      <div class="md:col-span-2">
+        <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">SPECIAL DIETARY / MEDICAL REQUIREMENTS</label>
+        <textarea class="luxury-input" rows="3" placeholder="Any allergies, dietary needs, or medical conditions to be aware of..."></textarea>
+      </div>
+    </div>
+    <div class="flex justify-between mt-8">
+      <button onclick="prevStep()" class="btn-outline">← BACK</button>
+      <button onclick="nextStep()" class="btn-gold">NEXT: ADD-ONS →</button>
+    </div>
+  `;
+}
+
+function renderStep3() {
+  const addons = StateManager.get('bookingData').addons;
+  const addonList = [
+    { id: 'photography', label: 'Professional Photography Session', price: 3500, icon: '📸' },
+    { id: 'extra_bed', label: 'Extra Bed (per night)', price: 1200, icon: '🛏' },
+    { id: 'private_guide', label: 'Dedicated Private Guide', price: 4000, icon: '🧭' },
+    { id: 'spa', label: 'Heritage Spa Experience', price: 2800, icon: '💆' },
+    { id: 'special_meal', label: 'Chef\'s Traditional Feast', price: 800, icon: '🍛' },
+  ];
+  return `
+    <h3 class="font-display font-black text-3xl mb-6" style="color:#e8f5f0;">Custom <span class="gold-text">Add-ons</span></h3>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-6">
+      ${addonList.map(a => `
+        <div onclick="toggleAddon('${a.id}')" class="glass rounded p-4 cursor-none transition-all ${addons.includes(a.id) ? 'border-yellow-400' : ''}" style="border: 1px solid ${addons.includes(a.id)?'var(--gold)':'var(--border-subtle)'}; background:${addons.includes(a.id)?'rgba(234,179,8,0.08)':''}">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-3">
+              <span class="text-2xl">${a.icon}</span>
+              <div>
+                <div class="font-body" style="color:#e8f5f0;">${a.label}</div>
+                <div class="font-mono-custom text-xs" style="color:var(--gold);">+৳${a.price.toLocaleString()}</div>
+              </div>
+            </div>
+            <div class="w-6 h-6 rounded flex items-center justify-center" style="background:${addons.includes(a.id)?'var(--gold)':'var(--border-subtle)'}; color:${addons.includes(a.id)?'var(--dark-bg)':'var(--text-muted)'}; font-size:0.75rem;">
+              ${addons.includes(a.id)?'✓':'+'} 
+            </div>
+          </div>
+        </div>
+      `).join('')}
+    </div>
+    <div class="flex justify-between mt-8">
+      <button onclick="prevStep()" class="btn-outline">← BACK</button>
+      <button onclick="nextStep()" class="btn-gold">NEXT: PAYMENT →</button>
+    </div>
+  `;
+}
+
+function renderStep4() {
+  return `
+    <h3 class="font-display font-black text-3xl mb-6" style="color:#e8f5f0;">Payment & <span class="gold-text">Confirmation</span></h3>
+    <div class="mb-6">
+      <label class="font-mono-custom text-xs block mb-2" style="color:var(--text-muted);">PROMO CODE</label>
+      <div class="flex gap-3">
+        <input class="luxury-input flex-1" id="promo-input" placeholder="Enter promo code (try: HERITAGE20)" oninput="updateBooking('promoCode',this.value)"/>
+        <button onclick="applyPromo()" class="btn-outline" style="white-space:nowrap;">APPLY</button>
+      </div>
+      <div id="promo-msg" class="text-xs mt-2"></div>
+    </div>
+    <div class="mb-6">
+      <label class="font-mono-custom text-xs block mb-4" style="color:var(--text-muted);">PAYMENT METHOD</label>
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+        <div onclick="updateBooking('paymentMethod','bkash')" class="glass rounded p-4 cursor-none text-center transition-all" style="border:1px solid #e11d48;">
+          <div class="font-display font-black text-xl" style="color:#e11d48;">bKash</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted);">Instant Transfer</div>
+        </div>
+        <div onclick="updateBooking('paymentMethod','nagad')" class="glass rounded p-4 cursor-none text-center transition-all" style="border:1px solid var(--border-subtle);">
+          <div class="font-display font-black text-xl" style="color:#f97316;">Nagad</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted);">Mobile Banking</div>
+        </div>
+        <div onclick="updateBooking('paymentMethod','card')" class="glass rounded p-4 cursor-none text-center transition-all" style="border:1px solid var(--border-subtle);">
+          <div class="font-display font-black text-xl" style="color:var(--gold-light);">Visa/MC</div>
+          <div class="font-mono-custom text-xs" style="color:var(--text-muted);">Credit/Debit Card</div>
+        </div>
+      </div>
+    </div>
+    <div class="glass rounded p-4 mb-6" style="border:1px solid rgba(234,179,8,0.3);">
+      <div class="flex items-center gap-3">
+        <span style="font-size:1.5rem;">🔒</span>
+        <div>
+          <div class="font-body" style="color:#e8f5f0; font-size:0.95rem;">Your payment is secured by SSL encryption</div>
+          <div class="font-mono-custom text-xs" style="color:#22c55e;">Verified by Bangladesh Bank • PCI-DSS Compliant</div>
+        </div>
+      </div>
+    </div>
+    <div class="flex justify-between mt-8">
+      <button onclick="prevStep()" class="btn-outline">← BACK</button>
+      <button onclick="processPayment()" class="btn-gold">PAY NOW →</button>
+    </div>
+  `;
+}
+
+function renderStep5() {
+  const d = StateManager.get('bookingData');
+  const cost = BookingEngine.calculate();
+  return `
+    <div class="text-center py-8">
+      <div style="font-size:4rem; margin-bottom:1rem; animation:pulse 2s infinite;">✅</div>
+      <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--emerald-bright);">BOOKING CONFIRMED</div>
+      <h3 class="font-display font-black text-4xl mb-3 gold-text">Journey Awaits!</h3>
+      <p class="font-body mb-8" style="color:var(--text-muted); font-size:1.1rem;">Your reservation has been confirmed. A detailed itinerary has been sent to your email.</p>
+      <div class="glass rounded-lg p-6 text-left max-w-sm mx-auto mb-8">
+        <div class="font-mono-custom text-xs tracking-widest mb-3" style="color:var(--gold);">BOOKING SUMMARY</div>
+        <div class="font-body" style="color:var(--text-muted); line-height:2; font-size:0.95rem;">
+          <div>📍 Destination: <span style="color:#e8f5f0;">${d.destination || 'N/A'}</span></div>
+          <div>👥 Guests: <span style="color:#e8f5f0;">${d.persons}</span></div>
+          <div>🌙 Nights: <span style="color:#e8f5f0;">${d.days}</span></div>
+          <div>💰 Total: <span class="gold-text font-black">৳${cost.total.toLocaleString()}</span></div>
+          <div>📋 Ref: <span style="color:var(--emerald-bright);">OBD-${Date.now().toString().slice(-6)}</span></div>
+        </div>
+      </div>
+      <div class="flex flex-wrap justify-center gap-4">
+        <button onclick="navigate('home')" class="btn-outline">BACK TO HOME</button>
+        <button onclick="showToast('Itinerary PDF downloaded!','success')" class="btn-gold">DOWNLOAD ITINERARY</button>
+      </div>
+    </div>
+  `;
+}
+
+StateManager.subscribe('bookingStep', renderBookingSteps);
+StateManager.subscribe('currentView', (view) => {
+  if (view === 'booking') {
+    setTimeout(renderBookingSteps, 100);
+  }
+});
+
+function nextStep() {
+  const current = StateManager.get('bookingStep');
+  if (current < 5) StateManager.set('bookingStep', current + 1);
+  renderBookingSteps();
+}
+
+function prevStep() {
+  const current = StateManager.get('bookingStep');
+  if (current > 1) StateManager.set('bookingStep', current - 1);
+  renderBookingSteps();
+}
+
+function updateBooking(key, value) {
+  StateManager.setNested('bookingData', key, value);
+}
+
+function toggleAddon(id) {
+  const addons = [...StateManager.get('bookingData').addons];
+  const idx = addons.indexOf(id);
+  if (idx > -1) addons.splice(idx, 1);
+  else addons.push(id);
+  StateManager.setNested('bookingData', 'addons', addons);
+  renderBookingSteps();
+}
+
+function applyPromo() {
+  const code = document.getElementById('promo-input')?.value?.toUpperCase();
+  const rates = { 'HERITAGE20': 20, 'ROYALBENGAL': 15, 'OITIJHYO10': 10 };
+  const msg = document.getElementById('promo-msg');
+  if (rates[code]) {
+    StateManager.setNested('bookingData', 'promoCode', code);
+    if (msg) { msg.style.color = '#22c55e'; msg.textContent = `✓ ${rates[code]}% discount applied!`; }
+    showToast(`Promo code applied: ${rates[code]}% off!`, 'success');
+  } else {
+    if (msg) { msg.style.color = '#ef4444'; msg.textContent = `✕ Invalid promo code`; }
+    showToast('Invalid promo code', 'error');
+  }
+}
+
+function processPayment() {
+  const method = StateManager.get('bookingData').paymentMethod;
+  showToast(`Processing ${method} payment...`, 'info');
+  setTimeout(() => {
+    showToast('Payment successful! 🎉', 'success');
+    StateManager.set('bookingStep', 5);
+    renderBookingSteps();
+  }, 2000);
+}
+
+// Validation functions
+function validateAndUpdate(key, input) {
+  const val = input.value.trim();
+  const errEl = input.closest('div')?.querySelector('[id$="-err"]');
+  if (val.length < 2) {
+    input.classList.add('error'); input.classList.remove('valid');
+    if (errEl) errEl.textContent = 'Please enter a valid name';
+  } else {
+    input.classList.remove('error'); input.classList.add('valid');
+    if (errEl) errEl.textContent = '';
+    StateManager.setNested('bookingData', key, val);
+  }
+}
+
+function validatePhone(input) {
+  const val = input.value.trim();
+  const regex = /^\+8801[3-9]\d{8}$/;
+  const err = document.getElementById('g-phone-err');
+  if (!regex.test(val)) {
+    input.classList.add('error'); input.classList.remove('valid');
+    if (err) err.textContent = 'Must be +8801XXXXXXXXX format';
+  } else {
+    input.classList.remove('error'); input.classList.add('valid');
+    if (err) err.textContent = '';
+    StateManager.setNested('bookingData', 'guestPhone', val);
+  }
+}
+
+// ============================================================
+// DATA & RENDERING FUNCTIONS
+// ============================================================
+const DESTINATIONS_DATA = [
+  { name: 'Sundarbans', district: 'Khulna', mood: 'adventure', desc: 'World\'s largest mangrove delta, home to Royal Bengal Tigers', price: 12000, rating: 4.9, img: 'https://images.unsplash.com/photo-1562602833-0f4ab2fc46e5?w=400&q=80' },
+  { name: 'Ratargul Swamp', district: 'Sylhet', mood: 'relax', desc: 'Bangladesh\'s only freshwater swamp forest — the "Amazon of BD"', price: 8000, rating: 4.8, img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=80' },
+  { name: 'Kantajew Temple', district: 'Dinajpur', mood: 'history', desc: '18th century terracotta masterpiece of Mughal-era artistry', price: 6500, rating: 4.7, img: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=400&q=80' },
+  { name: 'Cox\'s Bazar', district: 'Chittagong', mood: 'relax', desc: 'World\'s longest natural sea beach — 120km of golden shores', price: 9000, rating: 4.8, img: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?w=400&q=80' },
+  { name: 'Sajek Valley', district: 'Rangamati', mood: 'adventure', desc: 'Cloud-kissed plateau in the Chittagong Hill Tracts', price: 7500, rating: 4.9, img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=400&q=80' },
+  { name: 'Srimangal', district: 'Moulvibazar', mood: 'food', desc: 'Tea capital of Bangladesh — rolling emerald estates at dawn', price: 5500, rating: 4.7, img: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=400&q=80' },
+  { name: 'Mahasthangarh', district: 'Bogura', mood: 'history', desc: 'Oldest archaeological site in Bangladesh — 2500 years of history', price: 5000, rating: 4.5, img: 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=400&q=80' },
+  { name: 'Saint Martin\'s', district: 'Cox\'s Bazar', mood: 'relax', desc: 'Bangladesh\'s only coral island — crystal waters & coconut groves', price: 11000, rating: 4.9, img: 'https://images.unsplash.com/photo-1439405326854-014607f694d7?w=400&q=80' },
+  { name: 'Bandarban', district: 'Bandarban', mood: 'adventure', desc: 'Misty mountain ranges and tribal cultural experiences', price: 8500, rating: 4.8, img: 'https://images.unsplash.com/photo-1533130061792-64b345e4a833?w=400&q=80' },
+  { name: 'Paharpur Vihara', district: 'Naogaon', mood: 'history', desc: 'UNESCO World Heritage — the great Buddhist monastery ruins', price: 4500, rating: 4.6, img: 'https://images.unsplash.com/photo-1555400038-63f5ba517a47?w=400&q=80' },
+  { name: 'Bagerhat Mosque', district: 'Bagerhat', mood: 'history', desc: 'Sixty Dome Mosque — UNESCO site from the Sultanate era', price: 5000, rating: 4.7, img: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=400&q=80' },
+  { name: 'Lawachara Forest', district: 'Moulvibazar', mood: 'adventure', desc: 'Tropical rainforest with Hoolock gibbons and rare orchids', price: 6000, rating: 4.6, img: 'https://images.unsplash.com/photo-1448375240586-882707db888b?w=400&q=80' },
+];
+
+// Generate 64 district names
+const ALL_64_DISTRICTS = [
+  'Dhaka','Chittagong','Sylhet','Rajshahi','Khulna','Barisal','Rangpur','Mymensingh',
+  'Gazipur','Narayanganj','Cumilla','Dinajpur','Bogura','Jessore (Jashore)','Cox\'s Bazar',
+  'Tangail','Noakhali','Habiganj','Moulvibazar','Sunamganj','Netrokona','Kishoreganj',
+  'Jamalpur','Sherpur','Narsingdi','Munshiganj','Faridpur','Madaripur','Gopalganj','Shariatpur',
+  'Manikganj','Rajbari','Pabna','Sirajganj','Natore','Chapai Nawabganj','Naogaon','Joypurhat',
+  'Feni','Chandpur','Lakshmipur','Brahmanbaria','Rangamati','Khagrachhari','Bandarban',
+  'Satkhira','Bagerhat','Narail','Magura','Jhenaidah','Kushtia','Chuadanga','Meherpur',
+  'Pirojpur','Jhalokathi','Barguna','Bhola','Patuakhali','Gaibandha','Kurigram','Lalmonirhat',
+  'Nilphamari','Panchagarh','Thakurgaon'
+];
+
+function renderGetaways() {
+  const grid = document.getElementById('getaways-grid');
+  if (!grid) return;
+  const featured = DESTINATIONS_DATA.slice(0, 6);
+  grid.innerHTML = featured.map((d, i) => `
+    <div class="destination-card glass rounded-lg overflow-hidden reveal" style="transition-delay:${i*80}ms;">
+      <div class="relative overflow-hidden" style="height:220px;">
+        <img class="lazy-img w-full h-full object-cover" data-src="${d.img}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${d.name}"/>
+        <div class="absolute inset-0" style="background:linear-gradient(transparent 40%, rgba(1,10,7,0.9));"></div>
+        <div class="absolute top-3 right-3 px-2 py-1 rounded text-xs font-mono-custom" style="background:rgba(1,10,7,0.8); color:var(--gold); border:1px solid rgba(234,179,8,0.3);">${d.district}</div>
+        <div class="absolute bottom-3 left-3">
+          <div class="stars text-sm">★★★★${d.rating>=4.8?'★':'☆'}</div>
+        </div>
+      </div>
+      <div class="p-5">
+        <h3 class="font-display font-bold text-xl mb-1" style="color:#e8f5f0;">${d.name}</h3>
+        <p class="font-body text-sm mb-4" style="color:var(--text-muted); font-size:0.9rem;">${d.desc}</p>
+        <div class="flex items-center justify-between">
+          <div>
+            <div class="font-mono-custom text-xs" style="color:var(--text-muted);">FROM</div>
+            <div class="font-display font-black text-xl gold-text">৳${d.price.toLocaleString()}</div>
+          </div>
+          <button onclick="navigate('booking')" class="btn-outline" style="padding:8px 16px; font-size:0.6rem;">BOOK</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+  initRevealObserver();
+}
+
+function renderRoadmap() {
+  const grid = document.getElementById('roadmap-grid');
+  if (!grid) return;
+  const steps = [
+    { num: '01', title: 'Choose', desc: 'Select from 64 districts and 50+ curated heritage packages', icon: '🗺' },
+    { num: '02', title: 'Customize', desc: 'Personalize your itinerary, dates, and luxury add-ons', icon: '✏️' },
+    { num: '03', title: 'Pay', desc: 'Instant payment via bKash, Nagad, or card. Guaranteed refund.', icon: '💳' },
+    { num: '04', title: 'Experience', desc: 'Our expert guides meet you. Your heritage journey begins.', icon: '🌿' },
+  ];
+  grid.innerHTML = steps.map((s, i) => `
+    <div class="text-center glass rounded-lg p-6 reveal" style="transition-delay:${i*100}ms;">
+      <div class="text-4xl mb-4">${s.icon}</div>
+      <div class="font-mono-custom text-xs tracking-widest mb-2" style="color:var(--orange-burn);">STEP ${s.num}</div>
+      <div class="font-display font-black text-2xl mb-3 gold-text">${s.title}</div>
+      <div class="font-body" style="color:var(--text-muted); font-size:0.95rem;">${s.desc}</div>
+    </div>
+  `).join('');
+}
+
+function renderRegions() {
+  const grid = document.getElementById('region-grid');
+  if (!grid) return;
+  const regions = [
+    { name: 'Dhaka Division', districts: 13, highlight: 'Sundarbans Gateway', color: 'var(--gold)' },
+    { name: 'Chittagong Division', districts: 11, highlight: 'Hill Tracts, Cox\'s Bazar', color: 'var(--orange-burn)' },
+    { name: 'Sylhet Division', districts: 4, highlight: 'Ratargul, Tea Gardens', color: '#22c55e' },
+    { name: 'Rajshahi Division', districts: 8, highlight: 'Paharpur, Kantajew', color: '#8b5cf6' },
+    { name: 'Khulna Division', districts: 10, highlight: 'Sundarbans, Bagerhat', color: '#06b6d4' },
+    { name: 'Barisal Division', districts: 6, highlight: 'River Islands, Floating Guavas', color: '#f59e0b' },
+    { name: 'Rangpur Division', districts: 8, highlight: 'Tajhat Palace, Tea', color: '#ec4899' },
+    { name: 'Mymensingh Division', districts: 4, highlight: 'Haor Wetlands, Forests', color: '#14b8a6' },
+  ];
+  grid.innerHTML = regions.map(r => `
+    <div onclick="navigate('destinations')" class="glass rounded p-4 cursor-none hover:scale-105 transition-all" style="border:1px solid rgba(234,179,8,0.1);">
+      <div class="font-display font-bold text-sm mb-1" style="color:${r.color};">${r.name}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--text-muted);">${r.districts} DISTRICTS</div>
+      <div class="font-body text-xs" style="color:rgba(232,245,240,0.5);">${r.highlight}</div>
+    </div>
+  `).join('');
+}
+
+function renderHeritage() {
+  const grid = document.getElementById('heritage-grid');
+  if (!grid) return;
+  const items = [
+    { title: 'Terracotta Architecture', desc: 'Bangladesh\'s temples and mosques hold centuries of artisanal terracotta work that rivals any civilization.', img: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&q=80', tag: 'ART & CRAFT' },
+    { title: 'Muslin — The Woven Air', desc: 'Dhaka Muslin, once traded to Roman emperors, is being revived by master weavers in ancient traditions.', img: 'https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=600&q=80', tag: 'TEXTILE HERITAGE' },
+    { title: 'Baul Mystic Music', desc: 'UNESCO Intangible Heritage — the wandering Baul minstrels of Bengal carry centuries of spiritual wisdom.', img: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80', tag: 'MUSIC & SOUL' },
+  ];
+  grid.innerHTML = items.map((it, i) => `
+    <div class="glass rounded-lg overflow-hidden reveal" style="transition-delay:${i*120}ms;">
+      <div class="relative overflow-hidden" style="height:200px;">
+        <img class="lazy-img w-full h-full object-cover" data-src="${it.img}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${it.title}"/>
+      </div>
+      <div class="p-6">
+        <div class="font-mono-custom text-xs mb-2" style="color:var(--orange-burn);">${it.tag}</div>
+        <h3 class="font-display font-black text-xl mb-2 gold-text">${it.title}</h3>
+        <p class="font-body" style="color:var(--text-muted); font-size:0.95rem; line-height:1.7;">${it.desc}</p>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDistrictsGrid() {
+  const grid = document.getElementById('districts-grid');
+  if (!grid) return;
+  const filtered = ALL_64_DISTRICTS;
+  document.getElementById('dest-count').textContent = filtered.length;
+  const imgs = [
+    'photo-1562602833-0f4ab2fc46e5','photo-1448375240586-882707db888b','photo-1587595431973-160d0d94add1',
+    'photo-1507525428034-b723cf961d3e','photo-1464822759023-fed622ff2c3b','photo-1523906834658-6e24ef2386f9',
+    'photo-1533929736458-ca588d08c8be','photo-1439405326854-014607f694d7','photo-1533130061792-64b345e4a833',
+    'photo-1555400038-63f5ba517a47','photo-1547036967-23d11aacaee0','photo-1470770841072-f978cf4d019e',
+  ];
+  grid.innerHTML = filtered.map((name, i) => {
+    const imgId = imgs[i % imgs.length];
+    const moods = ['adventure','relax','history','food'];
+    const mood = moods[i % 4];
+    const moodColors = { adventure: '#f97316', relax: '#06b6d4', history: '#8b5cf6', food: '#22c55e' };
+    return `
+      <div class="destination-card glass rounded-lg overflow-hidden reveal" data-district="${name}" data-mood="${mood}">
+        <div class="relative" style="height:160px;">
+          <img class="lazy-img w-full h-full object-cover" data-src="https://images.unsplash.com/${imgId}?w=400&q=70" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${name}"/>
+          <div class="absolute inset-0" style="background:linear-gradient(transparent 50%, rgba(1,10,7,0.9));"></div>
+          <div class="absolute top-2 right-2 font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(${moodColors[mood]==='#f97316'?'249,115,22':'moodColors[mood]'},0.8); color:white; font-size:0.55rem;">${mood.toUpperCase()}</div>
+          <div class="absolute bottom-2 left-3 font-display font-bold" style="color:#e8f5f0; font-size:0.9rem;">${name}</div>
+        </div>
+        <div class="px-3 py-2 flex justify-between items-center">
+          <div class="stars text-xs">★★★★★</div>
+          <button onclick="navigate('booking')" class="font-mono-custom text-xs" style="color:var(--gold); font-size:0.6rem;">EXPLORE →</button>
+        </div>
+      </div>
+    `;
+  }).join('');
+  initRevealObserver();
+}
+
+function filterDestinations(query) {
+  const cards = document.querySelectorAll('#districts-grid [data-district]');
+  let count = 0;
+  cards.forEach(card => {
+    const name = card.getAttribute('data-district').toLowerCase();
+    const visible = name.includes(query.toLowerCase());
+    card.style.display = visible ? '' : 'none';
+    if (visible) count++;
+  });
+  const countEl = document.getElementById('dest-count');
+  if (countEl) countEl.textContent = count;
+}
+
+function filterByMood(mood) {
+  const cards = document.querySelectorAll('#districts-grid [data-district]');
+  let count = 0;
+  cards.forEach(card => {
+    const cardMood = card.getAttribute('data-mood');
+    const visible = mood === 'all' || cardMood === mood;
+    card.style.display = visible ? '' : 'none';
+    if (visible) count++;
+  });
+  const countEl = document.getElementById('dest-count');
+  if (countEl) countEl.textContent = count;
+  document.querySelectorAll('.mood-pill-btn').forEach(btn => {
+    const isActive = btn.textContent.toLowerCase().includes(mood) || (mood === 'all' && btn.textContent.includes('ALL'));
+    btn.style.background = isActive ? 'var(--gold)' : 'rgba(2,44,34,0.5)';
+    btn.style.color = isActive ? 'var(--dark-bg)' : 'var(--text-muted)';
+  });
+}
+
+function renderWeather() {
+  const grid = document.getElementById('weather-grid');
+  if (!grid) return;
+  const data = [
+    { city: 'Dhaka', temp: '28°C', condition: '⛅ Partly Cloudy', humidity: '72%', best: 'Nov–Feb' },
+    { city: 'Sylhet', temp: '24°C', condition: '🌧 Light Rain', humidity: '85%', best: 'Oct–Mar' },
+    { city: 'Cox\'s Bazar', temp: '30°C', condition: '☀️ Sunny', humidity: '68%', best: 'Nov–Apr' },
+    { city: 'Khulna', temp: '26°C', condition: '🌤 Clear', humidity: '70%', best: 'Oct–Mar' },
+  ];
+  grid.innerHTML = data.map(d => `
+    <div class="glass rounded-lg p-5 text-center">
+      <div class="font-display font-bold text-lg mb-1" style="color:var(--gold);">${d.city}</div>
+      <div class="font-display font-black text-4xl mb-2" style="color:#e8f5f0;">${d.temp}</div>
+      <div class="font-body text-sm mb-2" style="color:var(--text-muted);">${d.condition}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--text-muted);">Humidity: ${d.humidity}</div>
+      <div class="font-mono-custom text-xs" style="color:#22c55e;">Best Season: ${d.best}</div>
+    </div>
+  `).join('');
+}
+
+function renderSafety() {
+  const grid = document.getElementById('safety-grid');
+  if (!grid) return;
+  const data = [
+    { region: 'Dhaka & Surroundings', index: 87, level: 'High', color: '#22c55e' },
+    { region: 'Chittagong Hill Tracts', index: 72, level: 'Good', color: '#84cc16' },
+    { region: 'Coastal Belt', index: 91, level: 'Excellent', color: '#22c55e' },
+  ];
+  grid.innerHTML = data.map(d => `
+    <div class="glass rounded-lg p-6">
+      <div class="font-display font-bold text-lg mb-3" style="color:#e8f5f0;">${d.region}</div>
+      <div class="mb-3">
+        <div class="flex justify-between mb-2">
+          <span class="font-mono-custom text-xs" style="color:var(--text-muted);">SAFETY INDEX</span>
+          <span class="font-mono-custom text-xs" style="color:${d.color};">${d.level}: ${d.index}/100</span>
+        </div>
+        <div class="h-2 rounded-full" style="background:var(--border-subtle);">
+          <div class="h-2 rounded-full" style="width:${d.index}%; background:${d.color};"></div>
+        </div>
+      </div>
+      <div class="font-mono-custom text-xs" style="color:var(--text-muted);">24/7 Tourist Police Coverage</div>
+    </div>
+  `).join('');
+}
+
+function renderDialect() {
+  const grid = document.getElementById('dialect-grid');
+  if (!grid) return;
+  const phrases = [
+    { phrase: 'আপনি কেমন আছেন?', roman: 'Apni kemon achen?', meaning: 'How are you? (Formal)', region: 'Standard Bengali' },
+    { phrase: 'আইছেন কনে থাইক্যা?', roman: 'Aichen kone thaika?', meaning: 'Where have you come from?', region: 'Sylheti' },
+    { phrase: 'কোয়ান যাইবেন?', roman: 'Koan jaiben?', meaning: 'Where are you going?', region: 'Chittagong' },
+    { phrase: 'খাইছেন কি?', roman: 'Khaichen ki?', meaning: 'Have you eaten?', region: 'Khulna' },
+  ];
+  grid.innerHTML = phrases.map(p => `
+    <div class="glass rounded-lg p-5">
+      <div class="font-display font-black text-xl mb-1 gold-text">${p.phrase}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--emerald-bright);">"${p.roman}"</div>
+      <div class="font-body" style="color:#e8f5f0;">${p.meaning}</div>
+      <div class="font-mono-custom text-xs mt-2" style="color:var(--text-muted);">— ${p.region}</div>
+    </div>
+  `).join('');
+}
+
+function renderWildlife() {
+  const grid = document.getElementById('wildlife-grid');
+  if (!grid) return;
+  const animals = [
+    { name: 'Royal Bengal Tiger', emoji: '🐯', where: 'Sundarbans', status: 'Endangered', color: '#f97316' },
+    { name: 'Irrawaddy Dolphin', emoji: '🐬', where: 'Jamuna River', status: 'Vulnerable', color: '#06b6d4' },
+    { name: 'Hoolock Gibbon', emoji: '🦧', where: 'Lawachara', status: 'Endangered', color: '#8b5cf6' },
+    { name: 'Estuarine Crocodile', emoji: '🐊', where: 'Sundarbans', status: 'Protected', color: '#22c55e' },
+    { name: 'Spotbill Pelican', emoji: '🦢', where: 'Hakaluki Haor', status: 'Migratory', color: '#e2e8f0' },
+    { name: 'Olive Ridley Turtle', emoji: '🐢', where: 'Cox\'s Bazar', status: 'Vulnerable', color: '#84cc16' },
+    { name: 'Sambar Deer', emoji: '🦌', where: 'Bandarban', status: 'Protected', color: '#b45309' },
+    { name: 'Leopard Cat', emoji: '🐱', where: 'CHT Region', status: 'Near Threatened', color: '#d97706' },
+  ];
+  grid.innerHTML = animals.map(a => `
+    <div class="glass rounded-lg p-4 text-center hover:scale-105 transition-all">
+      <div class="text-4xl mb-2">${a.emoji}</div>
+      <div class="font-display font-bold text-sm mb-1" style="color:#e8f5f0;">${a.name}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--text-muted);">${a.where}</div>
+      <div class="font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(255,255,255,0.05); color:${a.color}; font-size:0.55rem;">${a.status}</div>
+    </div>
+  `).join('');
+}
+
+function renderFestivals() {
+  const container = document.getElementById('festival-calendar');
+  if (!container) return;
+  const festivals = [
+    { month: 'Jan', name: 'Nakshi Kantha Fair', location: 'Rajshahi', type: 'Craft', color: '#f59e0b' },
+    { month: 'Feb', name: 'Ekushey Book Fair', location: 'Dhaka', type: 'Cultural', color: '#3b82f6' },
+    { month: 'Apr', name: 'Pohela Boishakh', location: 'Nationwide', type: 'New Year', color: '#ef4444' },
+    { month: 'May', name: 'Sundarban Honey Festival', location: 'Khulna', type: 'Nature', color: '#22c55e' },
+    { month: 'Jul', name: 'Rosh Mela', location: 'Sylhet', type: 'Folk', color: '#8b5cf6' },
+    { month: 'Oct', name: 'Durga Puja Festival', location: 'Old Dhaka', type: 'Religious', color: '#f97316' },
+    { month: 'Nov', name: 'Nobanno Harvest Fest', location: 'Comilla', type: 'Harvest', color: '#84cc16' },
+    { month: 'Dec', name: 'Rangpur Winter Fair', location: 'Rangpur', type: 'Winter', color: '#06b6d4' },
+  ];
+  container.innerHTML = festivals.map(f => `
+    <div class="glass rounded-lg p-4 flex items-center gap-4">
+      <div class="w-14 h-14 rounded flex items-center justify-center flex-shrink-0 font-mono-custom font-bold text-sm" style="background:rgba(234,179,8,0.15); color:var(--gold);">${f.month}</div>
+      <div class="flex-1">
+        <div class="font-display font-bold" style="color:#e8f5f0;">${f.name}</div>
+        <div class="font-body text-sm" style="color:var(--text-muted);">📍 ${f.location}</div>
+      </div>
+      <div class="font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(255,255,255,0.05); color:${f.color}; font-size:0.6rem;">${f.type.toUpperCase()}</div>
+    </div>
+  `).join('');
+}
+
+// Packages Data
+const PACKAGES_DATA = {
+  luxury: [
+    { name: 'Royal Sundarbans Suite', nights: 3, price: 45000, img: 'https://images.unsplash.com/photo-1562602833-0f4ab2fc46e5?w=600&q=80', inclusions: ['Private Boat', 'Gourmet Meals', 'Wildlife Safari', 'Photography'], badge: 'MOST POPULAR', slots: 3 },
+    { name: 'Sajek Cloudtop Villa', nights: 4, price: 38000, img: 'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=600&q=80', inclusions: ['Helicopter Transfer', 'Tribal Dinner', 'Sunrise Trek', 'Spa'], badge: 'EXCLUSIVE', slots: 5 },
+    { name: 'Kantajew Heritage Retreat', nights: 2, price: 28000, img: 'https://images.unsplash.com/photo-1587595431973-160d0d94add1?w=600&q=80', inclusions: ['Expert Historian Guide', 'Temple Ceremony', 'Silk Weaving', 'Terracotta Workshop'], badge: null, slots: 8 },
+  ],
+  budget: [
+    { name: 'Srimangal Tea Escape', nights: 2, price: 8500, img: 'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?w=600&q=80', inclusions: ['Tea Tasting', 'Forest Walk', 'Local Meals', 'Guesthouse'], badge: 'BEST VALUE', slots: 15 },
+    { name: 'Mahasthangarh Day Tour', nights: 1, price: 4500, img: 'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=600&q=80', inclusions: ['Transport', 'Guide', 'Lunch', 'Museum Entry'], badge: null, slots: 20 },
+    { name: 'Dhaka Heritage Walk', nights: 0, price: 2000, img: 'https://images.unsplash.com/photo-1501854140801-50d01698950b?w=600&q=80', inclusions: ['Walking Tour', 'Street Food', 'Craft Shop Visit'], badge: 'CITY PICK', slots: 25 },
+  ],
+  expedition: [
+    { name: 'Chittagong Hill Tracts Trek', nights: 7, price: 65000, img: 'https://images.unsplash.com/photo-1533130061792-64b345e4a833?w=600&q=80', inclusions: ['Full Equipment', 'Tribal Homestay', 'Specialist Guide', 'Emergency Kit', 'Drone Photos'], badge: 'CHALLENGING', slots: 4 },
+    { name: 'Sundarbans Deep Dive', nights: 5, price: 52000, img: 'https://images.unsplash.com/photo-1506929562872-bb421503ef21?w=600&q=80', inclusions: ['Research Vessel', 'Marine Biologist', 'Night Safari', 'GPS Tracking', 'Documentary Kit'], badge: 'ADVENTURE', slots: 6 },
+    { name: 'Complete Bangladesh Circuit', nights: 14, price: 125000, img: 'https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=600&q=80', inclusions: ['All Transport', 'Premium Hotels', 'All Meals', '25+ Sites', 'Cultural Immersion'], badge: 'EPIC', slots: 2 },
+  ]
+};
+
+function renderPackages() {
+  const grid = document.getElementById('packages-grid');
+  if (!grid) return;
+  const tab = StateManager.get('packageTab');
+  const pkgs = PACKAGES_DATA[tab] || [];
+  const perNight = StateManager.get('perNightMode');
+
+  grid.innerHTML = pkgs.map((p, i) => {
+    const displayPrice = perNight && p.nights > 0 ? Math.round(p.price / p.nights) : p.price;
+    const priceLabel = perNight && p.nights > 0 ? 'PER NIGHT' : p.nights === 0 ? 'PER PERSON' : 'PER PACKAGE';
+    return `
+      <div class="glass rounded-lg overflow-hidden reveal" style="transition-delay:${i*100}ms; border:1px solid ${i===0?'rgba(234,179,8,0.4)':'var(--border-subtle)'};">
+        <div class="relative" style="height:200px;">
+          <img class="lazy-img w-full h-full object-cover" data-src="${p.img}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${p.name}"/>
+          <div class="absolute inset-0" style="background:linear-gradient(transparent 50%, rgba(1,10,7,0.95));"></div>
+          ${p.badge ? `<div class="absolute top-3 left-3 promo-badge px-3 py-1"><span class="font-mono-custom text-xs" style="color:white;">${p.badge}</span></div>` : ''}
+          <div class="absolute bottom-3 right-3 font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(1,10,7,0.8); color:${p.slots<=5?'#ef4444':'#22c55e'};">${p.slots} SLOTS LEFT</div>
+        </div>
+        <div class="p-5">
+          <h3 class="font-display font-black text-xl mb-3" style="color:#e8f5f0;">${p.name}</h3>
+          <div class="flex flex-wrap gap-2 mb-4">
+            ${p.inclusions.map(inc => `<span class="font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(2,44,34,0.6); color:var(--emerald-bright); font-size:0.6rem; border:1px solid rgba(5,150,105,0.3);">✓ ${inc}</span>`).join('')}
+          </div>
+          <div class="flex items-center justify-between">
+            <div>
+              <div class="font-mono-custom text-xs" style="color:var(--text-muted);">${priceLabel}</div>
+              <div class="font-display font-black text-2xl gold-text">৳${displayPrice.toLocaleString()}</div>
+              ${p.nights > 0 ? `<div class="font-mono-custom text-xs" style="color:var(--text-muted);">${p.nights} nights</div>` : ''}
+            </div>
+            <button onclick="navigate('booking')" class="btn-gold" style="padding:10px 20px;">BOOK →</button>
+          </div>
+        </div>
+      </div>
+    `;
+  }).join('');
+  initRevealObserver();
+}
+
+function switchPkgTab(tab) {
+  StateManager.set('packageTab', tab);
+  document.querySelectorAll('.pkg-tab').forEach(t => {
+    t.classList.remove('active');
+    t.style.color = 'var(--text-muted)';
+  });
+  const activeTab = document.getElementById(`pkg-tab-${tab}`);
+  if (activeTab) { activeTab.classList.add('active'); activeTab.style.color = 'var(--gold)'; }
+  renderPackages();
+}
+
+function toggleNightMode() {
+  const current = StateManager.get('perNightMode');
+  StateManager.set('perNightMode', !current);
+  const thumb = document.getElementById('night-thumb');
+  const toggle = document.getElementById('night-toggle');
+  if (!current) {
+    if (thumb) { thumb.style.left = 'auto'; thumb.style.right = '4px'; thumb.style.background = 'var(--gold)'; }
+    if (toggle) toggle.style.background = 'rgba(234,179,8,0.3)';
+  } else {
+    if (thumb) { thumb.style.right = 'auto'; thumb.style.left = '4px'; thumb.style.background = 'var(--text-muted)'; }
+    if (toggle) toggle.style.background = 'var(--border-subtle)';
+  }
+  renderPackages();
+}
+
+function renderCompare() {
+  const grid = document.getElementById('compare-grid');
+  if (!grid) return;
+  const tiers = [
+    { name: 'Silver', price: '৳5,000', color: '#94a3b8', features: ['Shared Transport', '2 Meals/Day', 'Group Guide (1:12)', 'Budget Hotel', 'Basic Support'] },
+    { name: 'Gold', price: '৳15,000', color: '#eab308', features: ['Private Car', '3 Meals/Day', 'Dedicated Guide (1:6)', '4-Star Resort', '24/7 Support', 'Photography'] },
+    { name: 'Platinum', price: '৳40,000', color: '#e2e8f0', features: ['Helicopter/Boat', 'Chef & All Meals', 'Private Expert Guide', '5-Star Eco-Lodge', 'Concierge Hotline', 'Full Photography', 'Spa & Wellness'] },
+  ];
+  grid.innerHTML = tiers.map((t, i) => `
+    <div class="compare-col glass rounded-lg p-6 transition-all" style="border:1px solid ${i===2?t.color+'55':'var(--border-subtle)'};${i===2?'transform:scale(1.02);':''}">
+      <div class="text-center mb-4">
+        <div class="font-mono-custom text-xs tracking-widest mb-1" style="color:${t.color};">TIER</div>
+        <div class="font-display font-black text-3xl" style="color:${t.color};">${t.name}</div>
+        <div class="font-display font-black text-2xl gold-text mt-1">${t.price}</div>
+        <div class="font-mono-custom text-xs" style="color:var(--text-muted);">PER PERSON</div>
+      </div>
+      <div class="section-divider mb-4"></div>
+      <div class="flex flex-col gap-2">
+        ${t.features.map(f => `<div class="font-body text-sm flex items-center gap-2" style="color:var(--text-muted);"><span style="color:${t.color};">✓</span> ${f}</div>`).join('')}
+      </div>
+      <button onclick="navigate('booking')" class="btn-gold w-full mt-6" style="text-align:center;">SELECT ${t.name.toUpperCase()}</button>
+    </div>
+  `).join('');
+}
+
+function renderGroupDiscounts() {
+  const grid = document.getElementById('group-discounts');
+  if (!grid) return;
+  const data = [
+    { size: '2–4 pax', discount: '5% OFF', icon: '👫' },
+    { size: '5–9 pax', discount: '10% OFF', icon: '👨‍👩‍👧‍👦' },
+    { size: '10–19 pax', discount: '15% OFF', icon: '🏢' },
+    { size: '20+ pax', discount: '20% OFF', icon: '🎪' },
+  ];
+  grid.innerHTML = data.map(d => `
+    <div class="glass rounded-lg p-4 text-center hover:scale-105 transition-all">
+      <div class="text-3xl mb-2">${d.icon}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--text-muted);">${d.size}</div>
+      <div class="font-display font-black text-xl gold-text">${d.discount}</div>
+    </div>
+  `).join('');
+}
+
+function renderMealPlans() {
+  const grid = document.getElementById('meal-plans');
+  if (!grid) return;
+  const plans = [
+    { name: 'Bengali Heritage Breakfast', desc: 'Panta ilish, khichuri, and locally sourced seasonal fruits. A morning steeped in tradition.', img: 'https://images.unsplash.com/photo-1565299624946-b28f40a0ae38?w=400&q=80' },
+    { name: 'Forest Lunch Box', desc: 'Traditional clay-pot rice, hilsa in mustard, and seasonal vegetables sourced from village farmers.', img: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=400&q=80' },
+    { name: 'Riverside Dinner Feast', desc: 'A 7-course royal Bengali dinner served by lamplight on the river — the ultimate gastronomic experience.', img: 'https://images.unsplash.com/photo-1555939594-58d7cb561ad1?w=400&q=80' },
+  ];
+  grid.innerHTML = plans.map(p => `
+    <div class="glass rounded-lg overflow-hidden hover:scale-105 transition-all">
+      <img class="lazy-img w-full h-40 object-cover" data-src="${p.img}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${p.name}"/>
+      <div class="p-4">
+        <div class="font-display font-bold text-lg mb-2 gold-text">${p.name}</div>
+        <div class="font-body text-sm" style="color:var(--text-muted); font-size:0.85rem; line-height:1.6;">${p.desc}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// About page renders
+function renderTimeline() {
+  const container = document.getElementById('timeline-container');
+  if (!container) return;
+  const events = [
+    { year: '2015', title: 'Founded in Dhaka', desc: 'Rafiqul Islam established Oitijhyo BD with a single jeep and a dream to showcase real Bangladesh.' },
+    { year: '2016', title: 'First Eco-Resort Partnership', desc: 'Partnered with the Sundarbans Eco-Lodge network, becoming the first certified green tour operator.' },
+    { year: '2018', title: 'Bangladesh Tourism Board Certification', desc: 'Received the prestigious BTB Excellence award for sustainable heritage tourism.' },
+    { year: '2019', title: 'UNESCO Partnership', desc: 'Appointed as official tour partner for Bangladesh\'s three UNESCO World Heritage Sites.' },
+    { year: '2020', title: 'Digital Transformation', desc: 'Launched Bangladesh\'s first luxury eco-tourism booking platform with real-time availability.' },
+    { year: '2022', title: 'International Recognition', desc: 'Featured in National Geographic Traveller and BBC Travel as a top Asian eco-tour operator.' },
+    { year: '2024', title: 'Carbon Neutral Certified', desc: 'Achieved full carbon neutrality through tree-planting in Sajek and solar-powered resorts.' },
+    { year: '2025', title: 'Present Day', desc: '12,000+ satisfied travelers, 64 districts covered, and counting.' },
+  ];
+  container.innerHTML = events.map((e, i) => `
+    <div class="timeline-item relative pl-6 mb-8 reveal" style="transition-delay:${i*80}ms;">
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--gold);">${e.year}</div>
+      <div class="font-display font-bold text-xl mb-2" style="color:#e8f5f0;">${e.title}</div>
+      <div class="font-body" style="color:var(--text-muted); font-size:0.95rem; line-height:1.7;">${e.desc}</div>
+    </div>
+  `).join('');
+}
+
+function renderGuides() {
+  const grid = document.getElementById('guides-grid');
+  if (!grid) return;
+  const guides = [
+    { name: 'Rafiqul Islam', role: 'Founder & CEO', specialty: 'Sundarbans Expert', emoji: '🌿', exp: '15 years' },
+    { name: 'Nadia Chowdhury', role: 'Head Guide', specialty: 'Heritage Architecture', emoji: '🏛', exp: '12 years' },
+    { name: 'Jahir Hossain', role: 'Wildlife Specialist', specialty: 'Biodiversity & Birds', emoji: '🦅', exp: '10 years' },
+    { name: 'Tania Begum', role: 'Cultural Curator', specialty: 'Folk Arts & Crafts', emoji: '🎨', exp: '8 years' },
+  ];
+  grid.innerHTML = guides.map((g, i) => `
+    <div class="glass rounded-lg p-6 text-center reveal hover:scale-105 transition-all" style="transition-delay:${i*80}ms;">
+      <div class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-3xl" style="background:linear-gradient(135deg,var(--emerald-mid),var(--emerald-deep));">${g.emoji}</div>
+      <div class="font-display font-black text-xl mb-1 gold-text">${g.name}</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--orange-burn);">${g.role.toUpperCase()}</div>
+      <div class="font-body text-sm mb-2" style="color:var(--text-muted);">${g.specialty}</div>
+      <div class="font-mono-custom text-xs" style="color:#22c55e;">✓ ${g.exp} experience</div>
+    </div>
+  `).join('');
+}
+
+function renderAwards() {
+  const grid = document.getElementById('awards-grid');
+  if (!grid) return;
+  const awards = [
+    { year: '2024', name: 'Best Eco-Tourism Operator', org: 'BTB Awards' },
+    { year: '2023', name: 'Sustainable Tourism Excellence', org: 'UNWTO Asia' },
+    { year: '2022', name: 'Top Heritage Tour', org: 'National Geographic' },
+    { year: '2021', name: 'Green Business Award', org: 'BGCCI' },
+  ];
+  grid.innerHTML = awards.map(a => `
+    <div class="glass rounded-lg p-5 text-center hover:scale-105 transition-all">
+      <div class="text-3xl mb-3">🏆</div>
+      <div class="font-mono-custom text-xs mb-1" style="color:var(--gold);">${a.year}</div>
+      <div class="font-display font-bold text-sm mb-1" style="color:#e8f5f0;">${a.name}</div>
+      <div class="font-body text-xs" style="color:var(--text-muted);">${a.org}</div>
+    </div>
+  `).join('');
+}
+
+function renderCareers() {
+  const grid = document.getElementById('careers-grid');
+  if (!grid) return;
+  const jobs = [
+    { title: 'Senior Tour Guide', location: 'Sylhet', type: 'Full-time', dept: 'Operations' },
+    { title: 'Digital Marketing Manager', location: 'Dhaka', type: 'Full-time', dept: 'Marketing' },
+    { title: 'Eco-Resort Coordinator', location: 'Khulna', type: 'Contract', dept: 'Hospitality' },
+    { title: 'Photography & Content Lead', location: 'Remote', type: 'Part-time', dept: 'Creative' },
+  ];
+  grid.innerHTML = jobs.map(j => `
+    <div class="glass rounded-lg p-5 flex items-center justify-between hover:scale-105 transition-all">
+      <div>
+        <div class="font-display font-bold" style="color:#e8f5f0;">${j.title}</div>
+        <div class="font-body text-sm" style="color:var(--text-muted);">📍 ${j.location} · ${j.dept}</div>
+      </div>
+      <div class="flex flex-col items-end gap-2">
+        <span class="font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(5,150,105,0.2); color:#22c55e; font-size:0.6rem;">${j.type.toUpperCase()}</span>
+        <button onclick="showToast('Application form opening...','info')" class="btn-outline" style="padding:6px 14px; font-size:0.6rem;">APPLY</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCSR() {
+  const grid = document.getElementById('csr-grid');
+  if (!grid) return;
+  const items = [
+    { title: '10 Trees Per Booking', desc: 'Every confirmed reservation plants 10 trees in the Sajek Valley reforestation project.', icon: '🌳', stat: '50,000+ Trees' },
+    { title: 'Local Guide Employment', desc: '100% of our guides are local community members trained and fairly compensated.', icon: '👥', stat: '200+ Families Supported' },
+    { title: 'Plastic-Free Tourism', desc: 'Biodegradable packaging, refillable water stations, and zero-waste resort certification.', icon: '♻️', stat: '0 Plastic Policy' },
+  ];
+  grid.innerHTML = items.map(it => `
+    <div class="glass rounded-lg p-6 text-center">
+      <div class="text-4xl mb-4">${it.icon}</div>
+      <div class="font-display font-black text-xl mb-2 gold-text">${it.title}</div>
+      <div class="font-body mb-3" style="color:var(--text-muted); font-size:0.9rem; line-height:1.7;">${it.desc}</div>
+      <div class="font-mono-custom text-xs" style="color:#22c55e;">${it.stat}</div>
+    </div>
+  `).join('');
+}
+
+function renderPartners() {
+  const grid = document.getElementById('partners-grid');
+  if (!grid) return;
+  const partners = ['Bangladesh Tourism Board','UNDP Bangladesh','UNESCO BD','WWF Bangladesh','Bangladesh Airlines','bKash','Nagad','Grameenphone'];
+  grid.innerHTML = partners.map(p => `
+    <div class="glass rounded p-4 text-center font-body text-sm hover:scale-105 transition-all" style="color:rgba(232,245,240,0.4);">${p}</div>
+  `).join('');
+}
+
+// Travel Log
+function renderBlogGrid() {
+  const grid = document.getElementById('blog-grid');
+  if (!grid) return;
+  const posts = [
+    { title: 'Finding God in Bagerhat\'s Mosques', author: 'Kamal Hossain', cat: 'Heritage', date: 'Feb 2025', img: 'https://images.unsplash.com/photo-1547036967-23d11aacaee0?w=600&q=80' },
+    { title: 'A Night with the Baul Singers', author: 'Priya Das', cat: 'Culture', date: 'Jan 2025', img: 'https://images.unsplash.com/photo-1504711434969-e33886168f5c?w=600&q=80' },
+    { title: 'The Tiger That Watched Me', author: 'Arif Mahmud', cat: 'Wildlife', date: 'Dec 2024', img: 'https://images.unsplash.com/photo-1562602833-0f4ab2fc46e5?w=600&q=80' },
+  ];
+  grid.innerHTML = posts.map((p, i) => `
+    <div class="glass rounded-lg overflow-hidden reveal hover:scale-102 transition-all" style="transition-delay:${i*80}ms;">
+      <div class="relative" style="height:180px;">
+        <img class="lazy-img w-full h-full object-cover" data-src="${p.img}" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${p.title}"/>
+        <div class="absolute top-3 left-3 font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(194,65,12,0.85); color:white; font-size:0.6rem;">${p.cat.toUpperCase()}</div>
+      </div>
+      <div class="p-5">
+        <div class="font-mono-custom text-xs mb-2" style="color:var(--text-muted);">${p.date}</div>
+        <h3 class="font-display font-bold text-xl mb-3" style="color:#e8f5f0;">${p.title}</h3>
+        <div class="flex items-center justify-between">
+          <div class="font-body text-sm" style="color:var(--text-muted);">By ${p.author}</div>
+          <button onclick="showToast('Opening article...','info')" class="font-mono-custom text-xs" style="color:var(--gold);">READ →</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderCategoryCloud() {
+  const container = document.getElementById('category-cloud');
+  if (!container) return;
+  const cats = ['Heritage','Wildlife','Adventure','Food','Photography','Trekking','Culture','History','Beaches','Festivals','Spirituality','Tribal Arts'];
+  const sizes = ['text-xs','text-sm','text-base','text-lg'];
+  container.innerHTML = cats.map(c => `
+    <button class="font-mono-custom px-4 py-2 rounded-full glass ${sizes[Math.floor(Math.random()*4)]} hover:scale-110 transition-all" style="color:var(--text-muted); border:1px solid var(--border-subtle);" onmouseover="this.style.color='var(--gold)'; this.style.borderColor='var(--gold)';" onmouseout="this.style.color='var(--text-muted)'; this.style.borderColor='var(--border-subtle)';">${c}</button>
+  `).join('');
+}
+
+function renderRecipes() {
+  const grid = document.getElementById('recipe-grid');
+  if (!grid) return;
+  const recipes = [
+    { name: 'Hilsa in Mustard', region: 'Dhaka/Barisal', emoji: '🐟' },
+    { name: 'Seven-Layer Tea', region: 'Srimangal', emoji: '🫖' },
+    { name: 'Chittagong Mezbani', region: 'Chittagong', emoji: '🥩' },
+    { name: 'Sylheti Shutki Curry', region: 'Sylhet', emoji: '🍛' },
+  ];
+  grid.innerHTML = recipes.map(r => `
+    <div class="glass rounded-lg p-5 text-center hover:scale-105 transition-all cursor-none" onclick="showToast('Full recipe guide: ${r.name}','info')">
+      <div class="text-4xl mb-3">${r.emoji}</div>
+      <div class="font-display font-bold text-lg mb-1 gold-text">${r.name}</div>
+      <div class="font-body text-xs" style="color:var(--text-muted);">${r.region}</div>
+      <button class="font-mono-custom text-xs mt-3" style="color:var(--gold);">GET RECIPE →</button>
+    </div>
+  `).join('');
+}
+
+function renderGear() {
+  const grid = document.getElementById('gear-grid');
+  if (!grid) return;
+  const items = [
+    { name: 'Osprey 40L Backpack', rating: 4.8, price: '৳12,000', tag: 'ESSENTIAL' },
+    { name: 'Sony A7 III Camera', rating: 4.9, price: '৳1,85,000', tag: 'PRO PICK' },
+    { name: 'Leech-Proof Socks', rating: 4.6, price: '৳800', tag: 'MUST-HAVE' },
+  ];
+  grid.innerHTML = items.map(it => `
+    <div class="glass rounded-lg p-5">
+      <div class="flex items-center justify-between mb-2">
+        <div class="font-display font-bold" style="color:#e8f5f0;">${it.name}</div>
+        <span class="font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(234,179,8,0.15); color:var(--gold); font-size:0.6rem;">${it.tag}</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div class="stars text-sm">★ ${it.rating}</div>
+        <div class="font-display font-bold gold-text">${it.price}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// Support
+function renderFAQ() {
+  const container = document.getElementById('faq-container');
+  if (!container) return;
+  const faqs = [
+    { q: 'How do I get a refund if I cancel my booking?', a: 'All bookings come with our Instant Refund Guarantee. Cancellations made 72+ hours before the tour date receive 100% refund via bKash/Nagad/Card within 24 hours. Within 72 hours, a 20% cancellation fee applies.' },
+    { q: 'Are your tours safe for solo travelers?', a: 'Absolutely. Our solo traveler program pairs you with a dedicated private guide, includes a 24/7 emergency hotline, and uses GPS-tracked vehicles. Over 3,000 solo travelers have completed our tours safely.' },
+    { q: 'Do you have wheelchair-accessible tours?', a: 'Yes. We offer accessible packages for the Paharpur Vihara, Kantajew Temple, and coastal Cox\'s Bazar areas. All our accessible tours include specially equipped vehicles and trained guides.' },
+    { q: 'What is the best time to visit the Sundarbans?', a: 'November to February is ideal — cool weather, low humidity, and maximum wildlife activity. Tiger sightings are most common during morning boat rides in these months.' },
+    { q: 'Do you provide visa support for foreign travelers?', a: 'We provide a full documentation package, invitation letters, and can connect you with our partner visa consultancy for Bangladesh tourist visa applications.' },
+    { q: 'What currencies do you accept?', a: 'Primary currency is Bangladeshi Taka (BDT). We accept USD, EUR, and GBP via bank transfer. Mobile payments via bKash and Nagad are available for BDT transactions.' },
+  ];
+  container.innerHTML = faqs.map((f, i) => `
+    <div class="glass rounded-lg mb-3" data-faq>
+      <div onclick="toggleFaq(this.parentElement)" class="p-5 flex items-center justify-between cursor-none" style="cursor:none;">
+        <div class="font-display font-bold" style="color:#e8f5f0; font-size:1rem;">${f.q}</div>
+        <span class="faq-icon font-mono-custom" style="color:var(--gold); font-size:1.2rem; flex-shrink:0; margin-left:12px;">+</span>
+      </div>
+      <div class="faq-answer px-5 font-body" style="color:var(--text-muted); font-size:0.95rem; line-height:1.8;">
+        <div class="pb-5">${f.a}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function toggleFaq(el) {
+  const answer = el.querySelector('.faq-answer');
+  const icon = el.querySelector('.faq-icon');
+  const isOpen = answer.classList.contains('open');
+  document.querySelectorAll('.faq-answer').forEach(a => { a.classList.remove('open'); });
+  document.querySelectorAll('.faq-icon').forEach(ic => ic.textContent = '+');
+  if (!isOpen) {
+    answer.classList.add('open');
+    icon.textContent = '−';
+  }
+}
+
+function filterFaqs(query) {
+  document.querySelectorAll('[data-faq]').forEach(faq => {
+    const text = faq.textContent.toLowerCase();
+    faq.style.display = text.includes(query.toLowerCase()) ? '' : 'none';
+  });
+}
+
+function renderEmergencyContacts() {
+  const container = document.getElementById('emergency-contacts');
+  if (!container) return;
+  const contacts = [
+    { title: 'Tourist Police', number: '999', icon: '🚔', color: '#3b82f6' },
+    { title: '24/7 Concierge Line', number: '+880 1711-000000', icon: '📞', color: 'var(--gold)' },
+    { title: 'Medical Emergency', number: '199', icon: '🏥', color: '#ef4444' },
+    { title: 'WhatsApp Support', number: '+880 1711-234567', icon: '💬', color: '#22c55e' },
+  ];
+  container.innerHTML = contacts.map(c => `
+    <div class="glass rounded-lg p-4 flex items-center gap-4">
+      <div class="w-12 h-12 rounded-lg flex items-center justify-center text-2xl flex-shrink-0" style="background:rgba(255,255,255,0.05);">${c.icon}</div>
+      <div>
+        <div class="font-mono-custom text-xs mb-1" style="color:${c.color};">${c.title.toUpperCase()}</div>
+        <div class="font-display font-bold text-lg" style="color:#e8f5f0;">${c.number}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderSocialLove() {
+  const grid = document.getElementById('social-love-grid');
+  if (!grid) return;
+  const imgs = [
+    'photo-1502003148287-a82ef80a6abc','photo-1476514525535-07fb3b4ae5f1','photo-1499856871958-5b9627545d1a',
+    'photo-1506929562872-bb421503ef21','photo-1470770841072-f978cf4d019e','photo-1464822759023-fed622ff2c3b',
+  ];
+  grid.innerHTML = imgs.map(id => `
+    <div class="overflow-hidden rounded" style="height:80px;">
+      <img class="lazy-img w-full h-full object-cover hover:scale-110 transition-all" data-src="https://images.unsplash.com/${id}?w=200&q=70" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="Social"/>
+    </div>
+  `).join('');
+}
+
+function submitSupportForm() {
+  const name = document.getElementById('support-name')?.value;
+  const email = document.getElementById('support-email')?.value;
+  const phone = document.getElementById('support-phone')?.value;
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  const phoneRegex = /^\+8801[3-9]\d{8}$/;
+  if (!name || name.length < 2) { showToast('Please enter your name', 'error'); return; }
+  if (!emailRegex.test(email)) { showToast('Please enter a valid email', 'error'); return; }
+  if (!phoneRegex.test(phone)) { showToast('Phone must be +8801XXXXXXXXX format', 'error'); return; }
+  showToast('Message sent! We\'ll respond within 2 hours.', 'success');
+}
+
+// Gallery
+function renderGalleryFilters() {
+  const container = document.getElementById('gallery-filters');
+  if (!container) return;
+  const filters = ['ALL', 'NATURE', 'HERITAGE', 'WILDLIFE', 'PEOPLE', 'FOOD', 'AERIAL'];
+  container.innerHTML = filters.map((f, i) => `
+    <button onclick="filterGallery('${f}')" class="gallery-filter-btn font-mono-custom text-xs px-5 py-2 rounded transition-all" style="background:${i===0?'var(--gold)':'rgba(2,44,34,0.5)'}; color:${i===0?'var(--dark-bg)':'var(--text-muted)'}; border:1px solid ${i===0?'var(--gold)':'var(--border-subtle)'};">${f}</button>
+  `).join('');
+}
+
+function filterGallery(filter) {
+  StateManager.set('galleryFilter', filter);
+  document.querySelectorAll('.gallery-filter-btn').forEach(btn => {
+    const isActive = btn.textContent === filter;
+    btn.style.background = isActive ? 'var(--gold)' : 'rgba(2,44,34,0.5)';
+    btn.style.color = isActive ? 'var(--dark-bg)' : 'var(--text-muted)';
+    btn.style.borderColor = isActive ? 'var(--gold)' : 'var(--border-subtle)';
+  });
+}
+
+function renderMasonry() {
+  const grid = document.getElementById('masonry-grid');
+  if (!grid) return;
+  const images = [
+    { src: 'photo-1562602833-0f4ab2fc46e5', cat: 'WILDLIFE', h: 'tall' },
+    { src: 'photo-1448375240586-882707db888b', cat: 'NATURE', h: 'short' },
+    { src: 'photo-1587595431973-160d0d94add1', cat: 'HERITAGE', h: 'medium' },
+    { src: 'photo-1507525428034-b723cf961d3e', cat: 'NATURE', h: 'tall' },
+    { src: 'photo-1464822759023-fed622ff2c3b', cat: 'AERIAL', h: 'short' },
+    { src: 'photo-1523906834658-6e24ef2386f9', cat: 'NATURE', h: 'medium' },
+    { src: 'photo-1506929562872-bb421503ef21', cat: 'NATURE', h: 'tall' },
+    { src: 'photo-1470770841072-f978cf4d019e', cat: 'AERIAL', h: 'short' },
+    { src: 'photo-1533130061792-64b345e4a833', cat: 'NATURE', h: 'medium' },
+    { src: 'photo-1476514525535-07fb3b4ae5f1', cat: 'NATURE', h: 'tall' },
+    { src: 'photo-1499856871958-5b9627545d1a', cat: 'NATURE', h: 'short' },
+    { src: 'photo-1500534314209-a25ddb2bd429', cat: 'PEOPLE', h: 'medium' },
+  ];
+  const heights = { tall: '280px', medium: '200px', short: '150px' };
+  grid.innerHTML = images.map(img => `
+    <div class="masonry-item glass rounded-lg overflow-hidden relative group">
+      <img class="lazy-img w-full object-cover" style="height:${heights[img.h]}; display:block;" data-src="https://images.unsplash.com/${img.src}?w=600&q=80" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${img.cat}"/>
+      <div class="absolute inset-0 flex items-end opacity-0 group-hover:opacity-100 transition-opacity" style="background:linear-gradient(transparent 50%, rgba(1,10,7,0.9)); padding:12px;">
+        <span class="font-mono-custom text-xs" style="color:var(--gold);">${img.cat}</span>
+      </div>
+    </div>
+  `).join('');
+  initRevealObserver();
+}
+
+function renderVideoTestimonials() {
+  const grid = document.getElementById('video-testimonials');
+  if (!grid) return;
+  const items = [
+    { name: 'Fahim Ahmed', title: '7 Days in CHT', thumb: 'photo-1502003148287-a82ef80a6abc', rating: '★★★★★' },
+    { name: 'Sadia Islam', title: 'Sundarbans Family Trip', thumb: 'photo-1476514525535-07fb3b4ae5f1', rating: '★★★★★' },
+    { name: 'Robin Sharma', title: 'Heritage Solo Journey', thumb: 'photo-1499856871958-5b9627545d1a', rating: '★★★★★' },
+  ];
+  grid.innerHTML = items.map(v => `
+    <div class="glass rounded-lg overflow-hidden">
+      <div class="relative" style="height:200px;">
+        <img class="lazy-img w-full h-full object-cover" data-src="https://images.unsplash.com/${v.thumb}?w=600&q=80" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${v.name}"/>
+        <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(1,10,7,0.4);">
+          <div onclick="showToast('▶ Playing: ${v.title}','success')" class="w-16 h-16 rounded-full flex items-center justify-center cursor-none hover:scale-110 transition-all" style="background:rgba(234,179,8,0.9); color:var(--dark-bg); font-size:1.5rem;">▶</div>
+        </div>
+      </div>
+      <div class="p-4">
+        <div class="stars text-sm mb-1">${v.rating}</div>
+        <div class="font-display font-bold" style="color:#e8f5f0;">${v.name}</div>
+        <div class="font-body text-sm" style="color:var(--text-muted);">${v.title}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDroneFootage() {
+  const grid = document.getElementById('drone-grid');
+  if (!grid) return;
+  const drones = [
+    { title: 'Sundarbans from Above', img: 'photo-1562602833-0f4ab2fc46e5', duration: '3:24' },
+    { title: 'Cox\'s Bazar Coastline', img: 'photo-1507525428034-b723cf961d3e', duration: '2:48' },
+    { title: 'Sajek Valley at Dawn', img: 'photo-1464822759023-fed622ff2c3b', duration: '4:12' },
+  ];
+  grid.innerHTML = drones.map(d => `
+    <div class="glass rounded-lg overflow-hidden group">
+      <div class="relative" style="height:180px;">
+        <img class="lazy-img w-full h-full object-cover" data-src="https://images.unsplash.com/${d.img}?w=600&q=80" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" alt="${d.title}"/>
+        <div class="absolute inset-0 flex items-center justify-center" style="background:rgba(1,10,7,0.5);">
+          <div onclick="showToast('🎬 Playing drone footage: ${d.title}','success')" class="w-12 h-12 rounded-full flex items-center justify-center cursor-none hover:scale-110 transition-all" style="background:rgba(194,65,12,0.9); color:white; font-size:1.2rem;">🎬</div>
+        </div>
+        <div class="absolute bottom-3 right-3 font-mono-custom text-xs px-2 py-1 rounded" style="background:rgba(1,10,7,0.9); color:var(--gold);">${d.duration}</div>
+      </div>
+      <div class="p-4">
+        <div class="font-display font-bold" style="color:#e8f5f0;">${d.title}</div>
+        <div class="font-mono-custom text-xs" style="color:var(--text-muted);">AERIAL 4K FOOTAGE</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ============================================================
+// TICKER
+// ============================================================
+function renderTicker() {
+  const container = document.getElementById('ticker-content');
+  if (!container) return;
+  const items = [
+    '🎒 Kamal H. just booked Sundarbans (3 nights)',
+    '⭐ "Absolutely magical" — Fahmida R.',
+    '🌿 2 seats left: CHT Expedition (Mar 15)',
+    '💳 bKash Instant Refund Guarantee Active',
+    '🏆 Voted #1 Heritage Tour Operator 2024',
+    '🐯 Tiger spotted yesterday at Sundarbans boat tour',
+    '📸 Nadia S. shared photos from Sajek Valley',
+    '✅ Verified by Bangladesh Tourism Board',
+    '🎒 Rahim K. just booked Ratargul (2 nights)',
+    '🌊 Cox\'s Bazar: Perfect weather this weekend',
+  ];
+  const doubled = [...items, ...items].map(item => `<span style="padding:0 40px;">${item}</span>`).join('');
+  container.innerHTML = doubled;
+}
+
+// ============================================================
+// LIVE TRAVELER COUNT
+// ============================================================
+function updateTravelerCount() {
+  const el = document.getElementById('traveler-count');
+  if (!el) return;
+  const base = 2847;
+  const variance = Math.floor(Math.random() * 20) - 10;
+  el.textContent = (base + variance).toLocaleString();
+}
+
+// ============================================================
+// COUNTDOWN TIMER
+// ============================================================
+function updateCountdown() {
+  const future = new Date();
+  future.setDate(future.getDate() + 5);
+  future.setHours(future.getHours() + 12);
+
+  setInterval(() => {
+    const now = new Date();
+    const diff = future - now;
+    if (diff <= 0) return;
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hrs = Math.floor((diff % (1000*60*60*24)) / (1000*60*60));
+    const mins = Math.floor((diff % (1000*60*60)) / (1000*60));
+    const secs = Math.floor((diff % (1000*60)) / 1000);
+    const pad = n => String(n).padStart(2,'0');
+    const d = document.getElementById('cd-days'); if(d) d.textContent = pad(days);
+    const h = document.getElementById('cd-hours'); if(h) h.textContent = pad(hrs);
+    const m = document.getElementById('cd-mins'); if(m) m.textContent = pad(mins);
+    const s = document.getElementById('cd-secs'); if(s) s.textContent = pad(secs);
+  }, 1000);
+}
+
+// ============================================================
+// CHAT
+// ============================================================
+function toggleChat() {
+  const box = document.getElementById('chat-box');
+  box.classList.toggle('open');
+}
+
+const chatResponses = [
+  'Our most popular package this month is the Sundarbans Royal Suite — would you like details?',
+  'We offer a 100% money-back guarantee via bKash within 24 hours of cancellation.',
+  'The best time to visit Cox\'s Bazar is November through March.',
+  'We can customize any package for groups of 2 to 50+ travelers.',
+  'Our guides speak Bengali, English, and Hindi. We also have translators for Arabic and Chinese.',
+  'Every booking includes a 24/7 emergency hotline number for your peace of mind.',
+];
+let chatIdx = 0;
+
+function sendChat() {
+  const input = document.getElementById('chat-input');
+  const messages = document.getElementById('chat-messages');
+  if (!input?.value.trim() || !messages) return;
+
+  const userMsg = document.createElement('div');
+  userMsg.style.cssText = 'background:rgba(234,179,8,0.1); border-left:2px solid var(--orange-burn); padding:8px 12px; border-radius:4px; font-size:0.8rem; text-align:right;';
+  userMsg.textContent = input.value;
+  messages.appendChild(userMsg);
+
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+
+  setTimeout(() => {
+    const botMsg = document.createElement('div');
+    botMsg.style.cssText = 'background:rgba(2,44,34,0.8); border-left:2px solid var(--gold); padding:8px 12px; border-radius:4px; font-size:0.8rem;';
+    botMsg.textContent = chatResponses[chatIdx % chatResponses.length];
+    chatIdx++;
+    messages.appendChild(botMsg);
+    messages.scrollTop = messages.scrollHeight;
+  }, 800);
+}
+
+document.getElementById('chat-input')?.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter') sendChat();
+});
+
+// ============================================================
+// MOBILE MENU
+// ============================================================
+function toggleMobileMenu() {
+  const menu = document.getElementById('mobile-menu');
+  menu.classList.toggle('hidden');
+  menu.classList.toggle('flex');
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+function openModal(content) {
+  document.getElementById('modal-content').innerHTML = content;
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+}
+
+// ============================================================
+// NEWSLETTER
+// ============================================================
+function subscribeNewsletter() {
+  const email = document.getElementById('newsletter-email')?.value;
+  const regex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if (!regex.test(email)) { showToast('Please enter a valid email address', 'error'); return; }
+  showToast('Welcome to the Inner Circle! 🎉 Check your email.', 'success');
+}
+
+// ============================================================
+// PARTICLES
+// ============================================================
+function createParticles() {
+  const container = document.getElementById('particles-home');
+  if (!container) return;
+  for (let i = 0; i < 30; i++) {
+    const p = document.createElement('div');
+    const size = Math.random() * 3 + 1;
+    const x = Math.random() * 100;
+    const y = Math.random() * 100;
+    const dur = Math.random() * 10 + 8;
+    const delay = Math.random() * 5;
+    p.style.cssText = `position:absolute; width:${size}px; height:${size}px; border-radius:50%; background:rgba(234,179,8,${Math.random()*0.4+0.1}); left:${x}%; top:${y}%; animation:float ${dur}s ${delay}s ease-in-out infinite; pointer-events:none;`;
+    container.appendChild(p);
+  }
+}
+
+// ============================================================
+// INIT ALL
+// ============================================================
+function initAll() {
+  renderTicker();
+  renderRoadmap();
+  renderGetaways();
+  renderRegions();
+  renderHeritage();
+  renderDistrictsGrid();
+  renderWeather();
+  renderSafety();
+  renderDialect();
+  renderWildlife();
+  renderFestivals();
+  renderPackages();
+  renderCompare();
+  renderGroupDiscounts();
+  renderMealPlans();
+  renderTimeline();
+  renderGuides();
+  renderAwards();
+  renderCareers();
+  renderCSR();
+  renderPartners();
+  renderBlogGrid();
+  renderCategoryCloud();
+  renderRecipes();
+  renderGear();
+  renderFAQ();
+  renderEmergencyContacts();
+  renderSocialLove();
+  renderGalleryFilters();
+  renderMasonry();
+  renderVideoTestimonials();
+  renderDroneFootage();
+  createParticles();
+  updateCountdown();
+  initRevealObserver();
+
+  setInterval(updateTravelerCount, 5000);
+
+  // Lucide icons
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+}
+
+// Handle lucide
+window.addEventListener('load', () => {
+  if (typeof lucide !== 'undefined') lucide.createIcons();
+});
+</script>
+</body>
+</html>
